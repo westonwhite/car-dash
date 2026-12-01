@@ -31,7 +31,7 @@ a.card:hover,a.card:active{border-color:var(--acc);box-shadow:0 0 16px rgba(34,2
 .who img{width:44px;height:44px;border-radius:50%;background:var(--p2);flex:none;object-fit:cover}
 .who .nm{font-weight:700;font-size:18px}
 .who .un{color:var(--mut);font-size:14px}
-.who .tm{margin-left:auto;color:var(--mut);font-size:14px;white-space:nowrap}
+.who .tm{margin-left:auto;color:var(--mut);font-size:14px;white-space:nowrap;text-align:right}
 .cat{display:inline-block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:6px}
 .txt{font-size:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .pic{display:block;margin-top:10px;width:100%;max-height:280px;object-fit:cover;border-radius:10px;background:#071018}
@@ -64,34 +64,103 @@ footer a{color:var(--acc2)}
 <script>
 const tz='America/New_York';
 const CAT={tesla:'Tesla',spacex:'SpaceX',aviation:'Aviation',deals:'Deals'};
+const CATS=['tesla','spacex','aviation','deals'];
+const MIN_POSTS=5;
+const MAX_PER=30;
+const WINDOWS=[24,36,48];
 function tick(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz});}
 tick();setInterval(tick,1000);
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function ageHours(iso){
+  const d=new Date(iso);
+  if(isNaN(d))return Infinity;
+  return (Date.now()-d.getTime())/3600000;
+}
 function when(iso){
   if(!iso)return '';
   const d=new Date(iso);
   if(isNaN(d))return '';
-  const now=new Date();
-  const mins=Math.round((now-d)/60000);
+  const mins=Math.round((Date.now()-d.getTime())/60000);
   if(mins<1)return 'just now';
   if(mins<60)return mins+'m';
   const hrs=Math.round(mins/60);
-  if(hrs<24)return hrs+'h';
-  return d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:tz});
+  if(hrs<48)return hrs+'h';
+  const days=Math.round(hrs/24);
+  return days+'d';
+}
+function whenTitle(iso){
+  if(!iso)return '';
+  const d=new Date(iso);
+  if(isNaN(d))return '';
+  return d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:tz,timeZoneName:'short'});
 }
 function tidy(text){
   return esc(String(text||'').replace(/\s*https:\/\/t\.co\/\w+\s*$/g,'').trim());
 }
+function engagement(p){
+  return (p.likes||0)+2*(p.reposts||0)+(p.quotes||0);
+}
+function rank(p, recencyOnly){
+  if(recencyOnly) return new Date(p.created_at).getTime()||0;
+  const h=Math.max(0, ageHours(p.created_at));
+  const recency=Math.exp(-h/12);
+  const pop=Math.log10(1+engagement(p));
+  return recency*3+pop;
+}
+function cutoffHours(rows){
+  for(const h of WINDOWS){
+    const n=rows.filter(p=>ageHours(p.created_at)<=h).length;
+    if(n>=MIN_POSTS || h===WINDOWS[WINDOWS.length-1]) return h;
+  }
+  return 48;
+}
+function select(all, filter){
+  if(filter==='all'){
+    const out=[];
+    for(const c of CATS) out.push(...select(all,c));
+    out.sort((a,b)=>rank(b,false)-rank(a,false) || (new Date(b.created_at)-new Date(a.created_at)));
+    return out;
+  }
+  const pool=(all||[]).filter(p=>p.category===filter && p.created_at);
+  const h=cutoffHours(pool);
+  const rows=pool.filter(p=>ageHours(p.created_at)<=h);
+  const recencyOnly=filter==='deals';
+  rows.sort((a,b)=>rank(b,recencyOnly)-rank(a,recencyOnly) || (new Date(b.created_at)-new Date(a.created_at)));
+  rows._cutoff=h;
+  return rows.slice(0,MAX_PER);
+}
+function sectionCutoff(all, filter){
+  if(filter==='all'){
+    const parts=CATS.map(c=>{
+      const pool=(all||[]).filter(p=>p.category===c && p.created_at);
+      return cutoffHours(pool);
+    });
+    return Math.max(...parts,24);
+  }
+  const pool=(all||[]).filter(p=>p.category===filter && p.created_at);
+  return cutoffHours(pool);
+}
 let FEED=null, FILTER='all';
 function render(){
   const el=document.getElementById('feed');
+  const meta=document.getElementById('meta');
   if(!FEED){el.innerHTML='<div class="err">No posts loaded.</div>';return;}
-  const rows=(FEED.posts||[]).filter(p=>FILTER==='all'||p.category===FILTER);
-  if(!rows.length){el.innerHTML='<div class="err">No posts in this category yet.</div>';return;}
+  const rows=select(FEED.posts||[], FILTER);
+  const h=sectionCutoff(FEED.posts||[], FILTER);
+  const upd=FEED.updated?new Date(FEED.updated).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:tz,timeZoneName:'short'}):'unknown';
+  if(!rows.length){
+    el.innerHTML='<div class="err">No posts in this category from the last day or so.</div>';
+    meta.innerHTML='No recent posts · snapshot '+esc(upd);
+    return;
+  }
+  const times=rows.map(p=>p.created_at).filter(Boolean).sort();
+  const newest=when(times[times.length-1]);
+  const oldest=when(times[0]);
+  meta.innerHTML='<b>'+rows.length+'</b> posts from the last <b>'+h+'h</b> · newest '+esc(newest)+' · oldest '+esc(oldest)+' · snapshot '+esc(upd);
   el.innerHTML=rows.map(p=>{
     const av=p.avatar?`<img src="${esc(p.avatar)}" alt="" width="44" height="44">`:'';
     const img=p.image?`<img class="pic" src="${esc(p.image)}" alt="" loading="lazy">`:'';
-    return `<a class="card" href="${esc(p.url)}"><div class="who">${av}<div><div class="nm">${esc(p.name)} <span class="cat">${esc(CAT[p.category]||p.category||'')}</span></div><div class="un">@${esc(p.username)}</div></div><div class="tm">${esc(when(p.created_at))}</div></div><div class="txt">${tidy(p.text)}</div>${img}</a>`;
+    return `<a class="card" href="${esc(p.url)}"><div class="who">${av}<div><div class="nm">${esc(p.name)} <span class="cat">${esc(CAT[p.category]||p.category||'')}</span></div><div class="un">@${esc(p.username)}</div></div><div class="tm" title="${esc(whenTitle(p.created_at))}">${esc(when(p.created_at))}</div></div><div class="txt">${tidy(p.text)}</div>${img}</a>`;
   }).join('');
 }
 async function load(){
@@ -102,11 +171,8 @@ async function load(){
     const r=await fetch('x-feed.json',{cache:'no-store'});
     if(!r.ok)throw new Error('HTTP '+r.status);
     FEED=await r.json();
-    const n=(FEED.posts||[]).length;
-    const upd=FEED.updated?new Date(FEED.updated).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:tz,timeZoneName:'short'}):'unknown';
-    meta.innerHTML='<b>'+n+'</b> public posts · snapshot '+esc(upd);
     const accts=(FEED.accounts||[]).map(a=>'@'+a.username).join(', ');
-    foot.innerHTML='Curated from accounts you follow (Tesla, SpaceX, aviation/weather, and deals) — not your full following list or likes. Snapshot only; the car page has no X login or API key. Ask Grok Bot to refresh this feed. Open a card to read it on X. Accounts: '+esc(accts)+'.';
+    foot.innerHTML='Curated from accounts you follow (Tesla, SpaceX, aviation/weather, and deals) — not your full following list or likes. Each section shows the last day or so, newest first, with popular posts boosted (Deals is recency only). The snapshot refreshes about hourly; this page also reloads it every 15 minutes. Open a card to read it on X. Accounts: '+esc(accts)+'.';
     render();
   }catch(e){
     document.getElementById('feed').innerHTML='<div class="err">Could not load the X feed.</div>';
@@ -121,6 +187,7 @@ document.getElementById('filters').addEventListener('click',ev=>{
 });
 document.getElementById('reload').addEventListener('click',()=>{load();});
 load();
+setInterval(load, 15*60*1000);
 </script>
 </body>
 </html>
