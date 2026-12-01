@@ -200,6 +200,41 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 #hastatus .warn .badge{color:var(--warn)}
 #hastatus .unk .badge{color:var(--mut);font-weight:700;text-transform:none}
 #hastatus .hwhy{flex:none;align-self:center;font-size:12px;color:var(--warn);white-space:nowrap;padding:0 4px 0 6px}
+
+/* in-car browser panel */
+#browser{position:fixed;inset:0;z-index:8000;display:flex;flex-direction:column;background:var(--bg);color:var(--fg)}
+#browser[hidden]{display:none}
+.bbar{display:flex;align-items:center;gap:8px;flex:none;padding:8px 10px;background:linear-gradient(90deg,#0a1724,#060b12);border-bottom:1px solid var(--line)}
+.bbar button,.bbar #bgo{height:52px;padding:0 16px;border-radius:12px;background:var(--p2);border:1px solid var(--line);color:var(--fg);font:700 17px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.bbar button:hover,.bbar #bgo:hover,.bbar button:active{border-color:var(--acc);box-shadow:0 0 12px rgba(34,211,238,.35)}
+#bclose{margin-left:auto}
+#bform{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+#baddr{flex:1;min-width:0;height:52px;border-radius:12px;border:1px solid var(--line);background:#071018;color:var(--fg);font-size:20px;padding:0 14px;font-family:inherit}
+#baddr:focus{outline:0;border-color:var(--acc)}
+.bfavs{display:flex;flex-wrap:wrap;gap:8px;flex:none;padding:8px 10px;background:var(--p);border-bottom:1px solid var(--line)}
+.bfavs button{height:48px;padding:0 14px;border-radius:12px;background:var(--p2);border:1px solid var(--line);color:var(--fg);font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+.bfavs button:hover,.bfavs button:active{border-color:var(--acc)}
+#bstat{flex:none;min-height:28px;padding:6px 14px;font-size:15px;color:var(--mut);background:var(--p2);border-bottom:1px solid var(--line)}
+#bstat.warn{color:var(--warn)}
+#bstat.bad{color:var(--bad)}
+.bstage{position:relative;flex:1;min-height:0;background:#071018}
+#bframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:block}
+#bframe[hidden],#breader[hidden],#bhomeview[hidden]{display:none}
+#breader{position:absolute;inset:0;overflow:auto;padding:18px 22px 40px;background:var(--p);-webkit-overflow-scrolling:touch}
+#breader .bwarn{background:#1a140c;border:1px solid #6b5424;color:#fde68a;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:16px;line-height:1.4}
+#breader .bwarn button{display:inline-flex;align-items:center;height:48px;margin-top:10px;padding:0 16px;border-radius:12px;border:1px solid #6b5424;background:#2a1f10;color:#fde68a;font:700 16px/1 inherit;font-family:inherit;cursor:pointer}
+#breader h1,#breader h2{margin:0 0 10px;line-height:1.25}
+#breader p,#breader li{font-size:18px;line-height:1.5;color:#cfdbe7}
+#breader a{color:var(--acc)}
+#breader img{max-width:100%;height:auto;border-radius:10px;margin:8px 0}
+#bhomeview{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:20px;padding:24px;text-align:center}
+.web-s{display:none}
+@media (max-width:1299px){
+  .bbar{flex-wrap:wrap;padding:6px}
+  .bbar button,.bbar #bgo,#baddr{height:46px;font-size:16px}
+  #baddr{font-size:18px}
+  .bfavs button{height:44px}
+}
 @media (max-width:1299px){
   html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
   .app{height:auto;min-height:100vh;display:flex;flex-direction:column;padding:5px 6px 10px;gap:5px}
@@ -212,6 +247,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   .hbtn{height:36px;padding:0 clamp(7px,.9vw,12px);font-size:clamp(12px,1.35vw,15px);border-radius:9px;gap:5px}
   button.hbtn.todo{padding:0 8px;gap:4px}
   .todo-l{display:none}.todo-s{display:inline}
+  .web-l{display:none}.web-s{display:inline}
   #clock{font-size:clamp(22px,2.7vw,32px)}
   #date{font-size:11px}
   #wx{gap:8px;padding-left:10px}
@@ -284,6 +320,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   <a class="hbtn" href="comanche.html"><svg class="i" viewBox="0 0 24 24"><path d="M12 2c.8 0 1.3.7 1.3 1.6V9l8 4.5V16l-8-2.4v4.6l2.4 1.8V22L12 21l-3.7 1v-2l2.4-1.8v-4.6L2.7 16v-2.5l8-4.5V3.6C10.7 2.7 11.2 2 12 2z"/></svg>Comanche</a>
   <a class="hbtn" href="https://is.gd/westv"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 10l6 2-6 2z"/></svg>Video</a>
   <a class="hbtn" href="x.html"><svg class="i" viewBox="0 0 24 24"><path d="M4 4l7.5 8.2L4 20h3.2l5.2-6.1L17.7 20H20l-7.6-8.4L20 4h-3.2l-4.9 5.8L6.4 4z" fill="currentColor" stroke="none"/></svg>X</a>
+  <button type="button" class="hbtn" id="browserOpen" aria-label="Browser"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg><span class="web-l">Browser</span><span class="web-s">Web</span></button>
   <a class="hbtn" href="javascript:location.reload()"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Refresh</a>
   <button type="button" class="hbtn todo" id="ideasOpen" aria-label="Things to do"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span class="todo-l">Things to do</span><span class="todo-s">Ideas</span></button>
   <div id="clock">--:--</div>
@@ -693,6 +730,27 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){navPoll()
 #pairmsg.bad{color:#f87171}#pairmsg.ok{color:#4ade80}
 .pairlink{background:none;border:0;color:var(--mut,#8aa0b6);font-size:12px;text-decoration:underline;cursor:pointer;padding:2px 6px;letter-spacing:0;text-transform:none}
 </style>
+
+<div id="browser" hidden role="dialog" aria-modal="true" aria-label="Browser">
+  <div class="bbar">
+    <button type="button" id="bback">Back</button>
+    <button type="button" id="bhome">Home</button>
+    <button type="button" id="breload">Reload</button>
+    <button type="button" id="breaderbtn">Reader</button>
+    <form id="bform" action="javascript:void(0)">
+      <input id="baddr" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search or enter address">
+      <button type="submit" id="bgo">Go</button>
+    </form>
+    <button type="button" id="bclose">Close</button>
+  </div>
+  <div class="bfavs" id="bfavs"></div>
+  <div id="bstat"></div>
+  <div class="bstage">
+    <iframe id="bframe" hidden title="Built-in browser" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div id="breader" hidden></div>
+    <div id="bhomeview">Pick a favorite or type an address. Pages that block framing open in reader view. Signed-in sites such as Google, YouTube, and X cannot run inside this window.</div>
+  </div>
+</div>
 <div id="pairbox" hidden>
   <div class="pt">🔗 Pair this screen<button class="px" type="button" aria-label="Close" onclick="pairShow(false)">×</button></div>
   <form id="pairform" autocomplete="off">
@@ -723,6 +781,120 @@ catch(e){m.className='bad';m.textContent='Pairing failed: '+e.message;}
 g.disabled=false;});
 const ph=document.getElementById('frefresh');if(ph){const a=document.createElement('button');a.type='button';a.className='pairlink';a.textContent='Pair';a.title='Enter the pairing PIN';a.onclick=()=>pairShow(true);ph.parentNode.insertBefore(a,ph);}
 if(!wkey())pairShow(true);})();
+</script>
+
+<script>
+(function(){
+const BFAVS=[
+  {n:'SkyVector',u:'https://skyvector.com/?chart=301'},
+  {n:'Windy',u:'https://embed.windy.com/embed2.html?lat=28.146&lon=-82.757&detailLat=28.146&detailLon=-82.757&zoom=8&overlay=wind&level=surface&product=ecmwf'},
+  {n:'FlightAware',u:'https://www.flightaware.com/live/airport/KTPA'},
+  {n:'Radar',u:'https://embed.windy.com/embed2.html?lat=28.146&lon=-82.757&zoom=8&overlay=radar'},
+  {n:'Maps',u:'https://maps.google.com/?q=1474+Lakeview+Dr,+Tarpon+Springs,+FL+34689'},
+  {n:'Weather',u:'https://www.weather.gov/tbw/'},
+  {n:'Traffic',u:new URL('waze.html',location.href).href},
+  {n:'YouTube Music',u:'https://music.youtube.com/'}
+];
+const panel=document.getElementById('browser'),frame=document.getElementById('bframe');
+const reader=document.getElementById('breader'),home=document.getElementById('bhomeview');
+const addr=document.getElementById('baddr'),stat=document.getElementById('bstat');
+const backBtn=document.getElementById('bback'),reloadBtn=document.getElementById('breload');
+let stack=[],si=-1,cur='',mode='home',seq=0;
+const favs=document.getElementById('bfavs');
+favs.innerHTML=BFAVS.map((f,i)=>'<button type="button" data-i="'+i+'">'+f.n+'</button>').join('');
+favs.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;go(BFAVS[+b.dataset.i].u);});
+function setStat(msg,cls){stat.className=cls||'';stat.textContent=msg||'';}
+function show(which){
+  frame.hidden=which!=='frame';reader.hidden=which!=='reader';home.hidden=which!=='home';
+  mode=which;
+  if(which!=='frame' && frame.getAttribute('src')){/* keep src so reload still works */}
+}
+function parseAddr(s){
+  s=(s||'').trim();if(!s)return null;
+  if(/^[a-z][a-z0-9+.-]*:/i.test(s)&&!/^https?:/i.test(s))return null;
+  if(/\s/.test(s)||(!/^[a-z][a-z0-9+.-]*:/i.test(s)&&!s.includes('.')))
+    return 'https://duckduckgo.com/?q='+encodeURIComponent(s);
+  if(!/^https?:\/\//i.test(s))s='https://'+s;
+  try{const u=new URL(s);if(u.protocol!=='http:'&&u.protocol!=='https:')return null;return u.href;}
+  catch(e){return 'https://duckduckgo.com/?q='+encodeURIComponent(s);}
+}
+function sameOrigin(u){try{return new URL(u,location.href).origin===location.origin;}catch(e){return false;}}
+function openPanel(){panel.hidden=false;addr.focus();if(!wkey())setStat('Pair this screen to open pages in the built-in browser.','warn');else if(mode==='home')setStat('Pick a favorite or type an address.');}
+function closePanel(){panel.hidden=true;}
+function leaveTo(u){if(!u)return;if(confirm('This leaves Mission Control and opens the page in the car browser. Continue?'))location.assign(u);}
+function needPair(){setStat('Pair this screen to use the built-in browser.','warn');if(typeof pairShow==='function')pairShow(true);return true;}
+function push(u){stack=stack.slice(0,si+1);if(stack[si]!==u){stack.push(u);si=stack.length-1;}backBtn.disabled=si<=0;}
+async function go(raw,opts){
+  const u=parseAddr(raw);if(!u){setStat('Enter a web address or a search.','bad');return;}
+  if(!wkey()&&!sameOrigin(u))return needPair();
+  const fromHist=opts&&opts.fromHist;
+  if(!fromHist)push(u);
+  cur=u;addr.value=u;backBtn.disabled=si<=0;
+  const n=++seq;
+  if(sameOrigin(u)){openFrame(u,'This page is on Mission Control.');return;}
+  setStat('Checking whether this page can open here…');show('home');
+  let check=null;
+  try{
+    const r=await wfetch('/frame-check?url='+encodeURIComponent(u));
+    if(n!==seq)return;
+    if(r.status===401)return needPair();
+    if(r.status===429){setStat('Too many page checks — wait a minute and try again.','warn');return;}
+    check=await r.json();
+  }catch(e){check=null;}
+  if(n!==seq)return;
+  const signin=check&&check.signed_in_only;
+  if(check&&check.framable===true&&!signin){openFrame(check.final_url||u,'Opened inside Mission Control. If the page is blank, tap Reader.');return;}
+  const why=signin
+    ? 'This site usually needs a sign-in (Google, YouTube, X, and similar) and cannot run inside Mission Control.'
+    : (check&&check.reason&&check.reason!=='ok' ? 'This page blocks being opened inside Mission Control ('+check.reason+').' : 'This page cannot be opened in the frame.');
+  await openReader(check&&check.final_url||u,why,signin,n);
+}
+function openFrame(u,msg){
+  setStat(msg||'');show('frame');
+  try{frame.src=u;}catch(e){openReader(u,'The frame could not load this page.',false,seq);}
+}
+function leaveBar(u,warn){
+  return '<div class="bwarn">'+esc(warn||'Reader view shows the public page text only.')+'<br><button type="button" data-leave="'+esc(u)+'">Open in car browser (leaves Mission Control)</button></div>';
+}
+async function openReader(u,why,signin,n){
+  const intro=why||'Opening reader view…';
+  setStat(intro+' Loading a text version…','warn');
+  show('reader');
+  reader.innerHTML=(signin?leaveBar(u,why):'')+'<p>Loading reader view…</p>';
+  try{
+    const r=await wfetch('/reader?url='+encodeURIComponent(u));
+    if(n!=null&&n!==seq)return;
+    if(r.status===401)return needPair();
+    if(r.status===429){setStat('Too many reader requests — wait a minute and try again.','warn');reader.innerHTML=(signin?leaveBar(u,why):'')+'<p>Rate limited. Try again in a minute.</p>';return;}
+    const j=await r.json();
+    if(n!=null&&n!==seq)return;
+    if(!j||!j.ok){setStat((j&&j.error)||'Reader view failed.','bad');reader.innerHTML=(signin||(j&&j.signed_in_only)?leaveBar(j&&j.final_url||u,j&&j.warning||why):'')+'<p>Could not load a text version of this page.</p>';return;}
+    const warn=j.warning||why||'Reader view shows the public page text only.';
+    reader.innerHTML=leaveBar(j.final_url||u,warn)+'<h1>'+esc(j.title||'')+'</h1>'+(j.html||'<p>No article text was found on this page.</p>');
+    addr.value=j.final_url||u;cur=j.final_url||u;
+    setStat('Reader view — text, images, and links only. No login or scripts.','warn');
+  }catch(e){
+    if(n!=null&&n!==seq)return;
+    setStat('Reader view failed.','bad');reader.innerHTML=(signin?leaveBar(u,why):'')+'<p>Could not load a text version of this page.</p>';
+  }
+}
+document.getElementById('browserOpen').addEventListener('click',openPanel);
+document.getElementById('bclose').addEventListener('click',closePanel);
+document.getElementById('bhome').addEventListener('click',()=>{seq++;cur='';addr.value='';show('home');setStat('Pick a favorite or type an address.');});
+backBtn.addEventListener('click',()=>{if(si<=0)return;si--;go(stack[si],{fromHist:true});});
+reloadBtn.addEventListener('click',()=>{if(cur)go(cur,{fromHist:true});});
+document.getElementById('breaderbtn').addEventListener('click',()=>{if(cur)openReader(cur,'Opening reader view…',false,++seq);else setStat('Open a page first.');});
+document.getElementById('bform').addEventListener('submit',ev=>{ev.preventDefault();go(addr.value);});
+reader.addEventListener('click',e=>{
+  const leave=e.target.closest('[data-leave]');
+  if(leave){e.preventDefault();leaveTo(leave.getAttribute('data-leave'));return;}
+  const a=e.target.closest('a[href]');if(!a)return;
+  const href=a.getAttribute('href')||'';
+  if(href.startsWith('#'))return;
+  e.preventDefault();go(a.href||href);
+});
+backBtn.disabled=true;
+})();
 </script>
 <script src="ideas.js"></script>
 <script src="ideas-ui.js"></script>
