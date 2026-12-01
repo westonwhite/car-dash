@@ -434,7 +434,7 @@
       '<button type="button" class="ask-send" id="askSend">Send</button></div>' +
       '<div class="ask-thanks" id="askThanks" hidden>Thanks, sent!</div>' +
       '<div class="ask-fall" id="askFall" hidden><p id="askFallMsg"></p>' +
-      '<a class="primary" id="askIssue" target="_blank" rel="noopener">Open a prefilled issue</a>' +
+      '<a class="primary" id="askIssue">Open a prefilled issue</a>' +
       '<a id="askMail" hidden>Email the request</a>' +
       '<button type="button" id="askCopy">Copy request</button>' +
       '<button type="button" id="askBack">Back</button></div>' +
