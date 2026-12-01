@@ -13,7 +13,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 body{background-image:linear-gradient(rgba(34,211,238,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.035) 1px,transparent 1px);background-size:40px 40px}
-.app{height:100vh;display:grid;grid-template-rows:34px 32px 70px 64px 52px minmax(0,1fr);gap:8px;padding:8px 10px 10px}
+.app{height:100vh;display:grid;grid-template-rows:34px 32px 70px 64px 52px auto minmax(0,1fr);gap:8px;padding:8px 10px 10px}
 .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 svg.i{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* header */
@@ -187,7 +187,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 
 /* ===== partial-screen (Tesla browser beside the car map, ~950x620): one-screen compact layout ===== */
 
-/* home status strip (HA via Worker /ha-status; no controls) */
+/* home status strip (HA via Worker /ha-status) plus one-tap scripts (POST /ha-script) */
 #hastatus{display:flex;align-items:stretch;gap:8px;background:linear-gradient(90deg,#0a1724,#060b12);border:1px solid var(--line);border-radius:var(--r);padding:5px 8px;overflow:hidden;min-width:0}
 #hastatus .htile{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:3px 10px}
 #hastatus .htile.garage{flex:1.35 1 0}
@@ -200,6 +200,19 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 #hastatus .warn .badge{color:var(--warn)}
 #hastatus .unk .badge{color:var(--mut);font-weight:700;text-transform:none}
 #hastatus .hwhy{flex:none;align-self:center;font-size:12px;color:var(--warn);white-space:nowrap;padding:0 4px 0 6px}
+#hactl{display:flex;flex-direction:column;gap:6px;background:linear-gradient(90deg,#0a1724,#060b12);border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;min-width:0}
+#hactl .hgrow{display:flex;align-items:center;gap:8px;min-width:0}
+#hactl .hgl{flex:none;width:96px;font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--acc);line-height:1.15}
+#hactl .hgrow.sec .hgl{color:var(--mut);font-size:10px;letter-spacing:.8px}
+#hactl .hbtns{display:flex;flex:1;flex-wrap:wrap;gap:6px;min-width:0}
+#hactl button{flex:1 1 96px;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;height:48px;padding:0 8px;border-radius:12px;background:var(--p2);border:1px solid var(--line);color:var(--fg);font-family:inherit;font-weight:600;font-size:15px;line-height:1.1;cursor:pointer;touch-action:manipulation}
+#hactl button:hover:not(:disabled),#hactl button:active:not(:disabled){border-color:var(--acc);box-shadow:0 0 12px rgba(34,211,238,.35)}
+#hactl button:disabled{opacity:.42;cursor:default}
+#hactl button.ok{border-color:var(--ok);color:var(--ok);opacity:1}
+#hactl button.bad{border-color:var(--bad);color:var(--bad);opacity:1}
+#hactl .hgrow.sec button{height:42px;font-size:13px;font-weight:600;color:#c5d4e4}
+#hactl .hgrow.sec button.ok{color:var(--ok)}
+#hactl .hgrow.sec button.bad{color:var(--bad)}
 
 /* in-car browser panel */
 #browser{position:fixed;inset:0;z-index:8000;display:flex;flex-direction:column;background:var(--bg);color:var(--fg)}
@@ -258,6 +271,10 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   #hastatus .badge{font-size:17px}
   #hastatus .since{font-size:11px}
   #hastatus .hl{font-size:9px}
+  #hactl{order:3;gap:5px;padding:5px 6px;border-radius:11px}
+  #hactl button{height:46px;font-size:14px}
+  #hactl .hgrow.sec button{height:40px;font-size:13px}
+  #hactl .hgl{width:84px;font-size:10px}
   #kbyg .lbl{font-size:9px;letter-spacing:2px}
   #kmin{font-size:clamp(17px,2vw,22px)}
   #kmsg{font-size:12px}
@@ -292,13 +309,19 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 }
 @media (max-width:820px){
   .grid{grid-template-columns:minmax(0,1fr)}
-  header,#kbyg,#hastatus{flex-wrap:wrap}
+  header,#kbyg,#hastatus,#hactl{flex-wrap:wrap}
+  #hactl .hgrow{flex-wrap:wrap}
+  #hactl .hgl{width:100%}
+  #hactl button{flex:1 1 120px;height:48px}
   #kbtn{flex:1 1 100%;flex-wrap:wrap}
   .p-nav,.p-fleet{height:clamp(360px,80vh,640px)}
 }
 /* short full-screen windows */
 @media (min-width:1300px) and (max-height:760px){
-  .app{grid-template-rows:32px 30px 56px 58px 44px minmax(0,1fr);gap:6px;padding:6px 8px 8px}
+  .app{grid-template-rows:32px 30px 56px 58px 44px auto minmax(0,1fr);gap:6px;padding:6px 8px 8px}
+  #hactl{gap:4px;padding:4px 6px}
+  #hactl button{height:40px;font-size:13px}
+  #hactl .hgrow.sec button{height:36px;font-size:12px}
   .brand b{font-size:18px}#clock{font-size:34px}#wx .t{font-size:26px}.hbtn{height:42px}.go{height:48px}
   button.hbtn.todo{padding:0 10px}
 }
@@ -335,6 +358,43 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   <div class="htile unk" data-k="umbrellas"><span class="hl">Umbrellas</span><div class="hv"><span class="badge">…</span><span class="since"></span></div></div>
   <div class="htile unk" data-k="pump"><span class="hl">Pump</span><div class="hv"><span class="badge">…</span><span class="since"></span></div></div>
   <div class="htile unk" data-k="doorbell"><span class="hl">Doorbell</span><div class="hv"><span class="badge">…</span><span class="since"></span></div></div>
+</div>
+
+<div id="hactl" aria-label="Home">
+  <div class="hgrow">
+    <span class="hgl">House</span>
+    <div class="hbtns">
+      <button type="button" data-script="grok_bedtime" disabled>Bedtime</button>
+      <button type="button" data-script="grok_leaving_home" disabled>Leaving home</button>
+      <button type="button" data-script="grok_garage_close" disabled>Close garage</button>
+      <button type="button" data-script="grok_garage_alerts_silence" disabled>Silence garage alerts</button>
+      <button type="button" data-script="grok_garage_alerts_resume" disabled>Resume alerts</button>
+    </div>
+  </div>
+  <div class="hgrow">
+    <span class="hgl">Miracle Whip</span>
+    <div class="hbtns">
+      <button type="button" data-script="grok_miracle_whip_precondition" disabled>Precondition</button>
+      <button type="button" data-script="grok_miracle_whip_climate_off" disabled>Climate off</button>
+      <button type="button" data-script="grok_miracle_whip_vent_windows" disabled>Vent windows</button>
+      <button type="button" data-script="grok_miracle_whip_close_windows" disabled>Close windows</button>
+      <button type="button" data-script="grok_miracle_whip_sentry_on" disabled>Sentry on</button>
+      <button type="button" data-script="grok_miracle_whip_sentry_off" disabled>Sentry off</button>
+      <button type="button" data-script="grok_miracle_whip_lock" disabled>Lock</button>
+    </div>
+  </div>
+  <div class="hgrow sec">
+    <span class="hgl">Caroline's whip</span>
+    <div class="hbtns">
+      <button type="button" data-script="grok_carolines_whip_precondition" disabled>Precondition</button>
+      <button type="button" data-script="grok_carolines_whip_climate_off" disabled>Climate off</button>
+      <button type="button" data-script="grok_carolines_whip_vent_windows" disabled>Vent windows</button>
+      <button type="button" data-script="grok_carolines_whip_close_windows" disabled>Close windows</button>
+      <button type="button" data-script="grok_carolines_whip_sentry_on" disabled>Sentry on</button>
+      <button type="button" data-script="grok_carolines_whip_sentry_off" disabled>Sentry off</button>
+      <button type="button" data-script="grok_carolines_whip_lock" disabled>Lock</button>
+    </div>
+  </div>
 </div>
 
 
@@ -520,7 +580,34 @@ function renderHa(){
   const msg=!wkey()?'Pair to see home status':(HA&&HA.why)?HA.why:(HA&&HA.ok===false)?'Home Assistant unreachable':'';
   if(msg){if(!why){why=document.createElement('div');why.className='hwhy';root.appendChild(why);}why.textContent=msg;}
   else if(why)why.remove();
+  syncHaCtl();
 }
+function syncHaCtl(){
+  const on=!!wkey();
+  document.querySelectorAll('#hactl button[data-script]').forEach(b=>{
+    if(b.dataset.busy)return;
+    b.disabled=!on;
+    if(on)b.removeAttribute('title');else b.title='Pair this screen';
+  });
+}
+async function runHaScript(btn){
+  const script=btn.dataset.script;
+  if(!wkey()||!script||btn.dataset.busy)return;
+  const lbl=btn.dataset.lbl||btn.textContent;
+  btn.dataset.lbl=lbl;btn.dataset.busy='1';btn.disabled=true;
+  btn.classList.remove('ok','bad');btn.textContent='…';
+  let ok=false;
+  const ac=new AbortController();const timer=setTimeout(()=>ac.abort(),12000);
+  try{
+    const r=await wfetch('/ha-script',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({script})});
+    const j=await r.json().catch(()=>({}));
+    ok=!!(r.ok&&j.ok);
+  }catch(e){ok=false;}
+  clearTimeout(timer);
+  btn.classList.add(ok?'ok':'bad');btn.textContent=ok?'OK':'Fail';
+  setTimeout(()=>{btn.classList.remove('ok','bad');btn.textContent=lbl;delete btn.dataset.busy;syncHaCtl();},1600);
+}
+document.getElementById('hactl').addEventListener('click',e=>{const b=e.target.closest('button[data-script]');if(b&&!b.disabled)runHaScript(b);});
 async function haPoll(){
   if(document.hidden)return;
   if(!wkey()){HA={ok:false,why:'Not paired',items:[]};renderHa();return;}
