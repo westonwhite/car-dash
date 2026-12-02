@@ -214,9 +214,9 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 #hastatus .unk .badge{color:var(--mut);font-weight:700;text-transform:none}
 #hastatus .hwhy{flex:none;align-self:center;font-size:12px;color:var(--warn);white-space:nowrap;padding:0 4px 0 6px}
 /* One launcher on the drive screen. The old action row opens from here. */
-#mcrow{display:flex;gap:8px;min-width:0}#mcrow #mcOpen{flex:1;min-width:0}
-#famcalOpen.mcbtn{flex:0 0 26%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:8px 14px;border-radius:var(--r);border:1px solid var(--acc);background:linear-gradient(90deg,#0a1724,#060b12);color:var(--fg);font-weight:800;font-size:22px;font-family:inherit;cursor:pointer;touch-action:manipulation}
-#famcalOpen.mcbtn svg.i{color:var(--acc)}
+#mcrow{display:flex;gap:8px;min-width:0;align-items:stretch}#mcrow #mcOpen,#mcrow #famcalOpen.mcbtn{flex:1 1 0;min-width:0}
+#famcalOpen.mcbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:72px;padding:10px 16px;border-radius:var(--r);border:2px solid var(--acc);background:linear-gradient(90deg,#0a1724,#0d2a22);color:var(--fg);font-weight:800;font-size:26px;font-family:inherit;letter-spacing:.3px;cursor:pointer;touch-action:manipulation}
+#famcalOpen.mcbtn svg.i{width:30px;height:30px;color:var(--acc);fill:none;stroke:currentColor;stroke-width:2}
 #famcalOpen.mcbtn[hidden]{display:none}
 #mcOpen{display:flex;align-items:center;justify-content:center;gap:14px;min-height:64px;padding:8px 18px;border-radius:var(--r);border:1px solid var(--acc);background:linear-gradient(90deg,#0a1724,#060b12);color:var(--fg);font:800 22px/1.1 inherit;font-family:inherit;letter-spacing:.3px;cursor:pointer;touch-action:manipulation}
 #mcOpen small{font-weight:700;font-size:14px;letter-spacing:1.4px;text-transform:uppercase;color:var(--acc)}
@@ -388,7 +388,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   <div class="htile unk" data-k="doorbell"><span class="hl">Doorbell</span><div class="hv"><span class="badge">…</span><span class="since"></span></div></div>
 </div>
 
-<div id="mcrow"><button type="button" id="mcOpen" aria-haspopup="dialog" aria-controls="mcpanel" aria-expanded="false">Mission Control <small>House and cars</small></button></div>
+<div id="mcrow"><button type="button" id="famcalOpen" class="mcbtn" hidden aria-haspopup="dialog" aria-controls="famcal"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Calendar</button><button type="button" id="mcOpen" aria-haspopup="dialog" aria-controls="mcpanel" aria-expanded="false">Mission Control <small>House and cars</small></button></div>
 
 
 
@@ -450,7 +450,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
           <button type="button" data-script="grok_bedtime" disabled>Bedtime</button>
           <button type="button" data-script="grok_leaving_home" disabled>Leaving home</button>
           <button type="button" data-do="garage_open" data-confirm="1" disabled>Open garage</button>
-          <button type="button" data-script="grok_garage_close" disabled>Close garage</button>
+          <button type="button" data-do="garage_close" data-confirm="1" disabled>Close garage</button>
           <button type="button" data-script="grok_garage_alerts_silence" disabled>Silence garage alerts</button>
           <button type="button" data-script="grok_garage_alerts_resume" disabled>Resume alerts</button>
         </div>
@@ -683,7 +683,7 @@ async function runHaScript(btn){
   if(!wkey()||btn.dataset.busy||(!script&&!tessie&&!act))return;
   const lbl=btn.dataset.lbl||btn.textContent;
   btn.dataset.lbl=lbl;
-  if(btn.dataset.confirm&&!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Tap again to open';btn.classList.add('arm');setTimeout(()=>{if(btn.dataset.armed&&!btn.dataset.busy){delete btn.dataset.armed;btn.classList.remove('arm');btn.textContent=lbl;}},4000);return;}
+  if(btn.dataset.confirm&&!btn.dataset.armed){btn.dataset.armed='1';btn.textContent=(act==='garage_close'||/close/i.test(lbl))?'Tap again to close':'Tap again to open';btn.classList.add('arm');setTimeout(()=>{if(btn.dataset.armed&&!btn.dataset.busy){delete btn.dataset.armed;btn.classList.remove('arm');btn.textContent=lbl;}},4000);return;}
   delete btn.dataset.armed;btn.classList.remove('arm');btn.dataset.busy='1';btn.disabled=true;
   btn.classList.remove('ok','bad');btn.textContent='…';
   let ok=false, why='', tried=false;
@@ -1035,7 +1035,7 @@ if(!wkey())pairShow(true);})();
 </script>
 
 <script>window.FAMCAL={worker:function(){return wurl()},key:function(){return wkey()},cls:'mcbtn',mount:function(b){document.getElementById('mcrow').appendChild(b);}};</script>
-<script src="famcal.js?v=20261202d"></script>
+<script src="famcal.js?v=20261202e"></script>
 <script>
 /* Paired-only Video Player panel. iframe is created on tap (not on page load).
    Docking uses CSS position:fixed on the same node — never reparented — so the
