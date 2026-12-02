@@ -187,6 +187,10 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 #hastatus .unk .badge{color:var(--mut);font-weight:700;text-transform:none}
 #hastatus .hwhy{flex:none;align-self:center;font-size:12px;color:var(--warn);white-space:nowrap;padding:0 4px 0 6px}
 /* One launcher on the drive screen. The old action row opens from here. */
+#mcrow{display:flex;gap:8px;min-width:0}#mcrow #mcOpen{flex:1;min-width:0}
+#famcalOpen.mcbtn{flex:0 0 26%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:8px 14px;border-radius:var(--r);border:1px solid var(--acc);background:linear-gradient(90deg,#0a1724,#060b12);color:var(--fg);font-weight:800;font-size:22px;font-family:inherit;cursor:pointer;touch-action:manipulation}
+#famcalOpen.mcbtn svg.i{color:var(--acc)}
+#famcalOpen.mcbtn[hidden]{display:none}
 #mcOpen{display:flex;align-items:center;justify-content:center;gap:14px;min-height:64px;padding:8px 18px;border-radius:var(--r);border:1px solid var(--acc);background:linear-gradient(90deg,#0a1724,#060b12);color:var(--fg);font:800 22px/1.1 inherit;font-family:inherit;letter-spacing:.3px;cursor:pointer;touch-action:manipulation}
 #mcOpen small{font-weight:700;font-size:14px;letter-spacing:1.4px;text-transform:uppercase;color:var(--acc)}
 #mcOpen:hover,#mcOpen:active{box-shadow:0 0 16px rgba(34,211,238,.35)}
@@ -207,6 +211,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 #hactl button{flex:1 1 10rem;min-width:8rem;display:flex;align-items:center;justify-content:center;text-align:center;height:auto;min-height:64px;padding:8px 12px;border-radius:14px;background:var(--p2);border:1px solid var(--line);color:var(--fg);font-family:inherit;font-weight:700;font-size:18px;line-height:1.15;white-space:normal;overflow:visible;text-overflow:unset;cursor:pointer;touch-action:manipulation}
 #hactl button:hover:not(:disabled),#hactl button:active:not(:disabled){border-color:var(--acc);box-shadow:0 0 12px rgba(34,211,238,.35)}
 #hactl button:disabled,#hactl button.needpair{opacity:.42;cursor:default}
+#hactl button.arm{border-color:#f59e0b;color:#fbbf24;opacity:1}
 #hactl button.ok{border-color:var(--ok);color:var(--ok);opacity:1}
 #hactl button.bad{border-color:var(--bad);color:var(--bad);opacity:1}
 #hactl .hgrow.sec button{height:auto;min-height:64px;font-size:18px;font-weight:700;color:#e8f1fa}
@@ -352,7 +357,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   <div class="htile unk" data-k="doorbell"><span class="hl">Doorbell</span><div class="hv"><span class="badge">…</span><span class="since"></span></div></div>
 </div>
 
-<button type="button" id="mcOpen" aria-haspopup="dialog" aria-controls="mcpanel" aria-expanded="false">Mission Control <small>House and cars</small></button>
+<div id="mcrow"><button type="button" id="mcOpen" aria-haspopup="dialog" aria-controls="mcpanel" aria-expanded="false">Mission Control <small>House and cars</small></button></div>
 
 
 
@@ -404,9 +409,21 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
         <div class="hbtns">
           <button type="button" data-script="grok_bedtime" disabled>Bedtime</button>
           <button type="button" data-script="grok_leaving_home" disabled>Leaving home</button>
+          <button type="button" data-do="garage_open" data-confirm="1" disabled>Open garage</button>
           <button type="button" data-script="grok_garage_close" disabled>Close garage</button>
           <button type="button" data-script="grok_garage_alerts_silence" disabled>Silence garage alerts</button>
           <button type="button" data-script="grok_garage_alerts_resume" disabled>Resume alerts</button>
+        </div>
+      </div>
+      <div class="hgrow">
+        <span class="hgl">Lights and umbrellas</span>
+        <div class="hbtns">
+          <button type="button" data-script="all_umbrellas_on" disabled>Umbrellas on</button>
+          <button type="button" data-script="all_umbrellas_off" disabled>Umbrellas off</button>
+          <button type="button" data-do="pool_light_on" disabled>Pool light on</button>
+          <button type="button" data-do="pool_light_off" disabled>Pool light off</button>
+          <button type="button" data-do="fan_light_on" disabled>Fan light on</button>
+          <button type="button" data-do="fan_light_off" disabled>Fan light off</button>
         </div>
       </div>
       <div class="hgrow">
@@ -593,7 +610,7 @@ function renderHa(){
 }
 function syncHaCtl(){
   const on=!!wkey();
-  document.querySelectorAll('#hactl button[data-script]').forEach(b=>{
+  document.querySelectorAll('#hactl button[data-script],#hactl button[data-do]').forEach(b=>{
     if(b.dataset.busy)return;
     b.disabled=false;
     b.classList.toggle('needpair',!on);
@@ -621,10 +638,13 @@ async function postJson(path,body,ms){
 async function runHaScript(btn){
   const script=btn.dataset.script;
   const vin=btn.dataset.vin, cmd=btn.dataset.cmd;
+  const act=btn.dataset.do;
   const tessie=vin&&TESSIE_VIN[vin]&&cmd&&TESSIE_CMD[cmd];
-  if(!wkey()||btn.dataset.busy||(!script&&!tessie))return;
+  if(!wkey()||btn.dataset.busy||(!script&&!tessie&&!act))return;
   const lbl=btn.dataset.lbl||btn.textContent;
-  btn.dataset.lbl=lbl;btn.dataset.busy='1';btn.disabled=true;
+  btn.dataset.lbl=lbl;
+  if(btn.dataset.confirm&&!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Tap again to open';btn.classList.add('arm');setTimeout(()=>{if(btn.dataset.armed&&!btn.dataset.busy){delete btn.dataset.armed;btn.classList.remove('arm');btn.textContent=lbl;}},4000);return;}
+  delete btn.dataset.armed;btn.classList.remove('arm');btn.dataset.busy='1';btn.disabled=true;
   btn.classList.remove('ok','bad');btn.textContent='…';
   let ok=false, why='', tried=false;
   try{
@@ -635,7 +655,12 @@ async function runHaScript(btn){
         if(!ok)why=(res.j&&(res.j.error||res.j.reason))||(res.r.status===401?'Pair this screen again':'HTTP '+res.r.status);
       }
     }
-    if(!ok&&!tried&&script){
+    if(!ok&&!tried&&act){
+      const ha=await postJson('/ha-do',{action:act},20000);
+      ok=cmdOk(ha.r,ha.j);
+      if(!ok)why=(ha.j&&(ha.j.error||ha.j.reason))||(ha.r.status===401?'Pair this screen again':'HTTP '+ha.r.status);
+    }
+    if(!ok&&!tried&&!act&&script){
       const ha=await postJson('/ha-script',{script},20000);
       ok=cmdOk(ha.r,ha.j);
       if(!ok)why=(ha.j&&(ha.j.error||ha.j.reason))||(ha.r.status===401?'Pair this screen again':ha.r.status===400?'This control is not set up':'HTTP '+ha.r.status);
@@ -647,7 +672,7 @@ async function runHaScript(btn){
   setTimeout(()=>{btn.classList.remove('ok','bad');btn.textContent=lbl;delete btn.dataset.busy;if(wkey())btn.removeAttribute('title');syncHaCtl();},1800);
   if(ok && vin && TESSIE_VIN[vin])setTimeout(carStatusPoll,2500);
 }
-document.getElementById('hactl').addEventListener('click',e=>{const b=e.target.closest('button[data-script]');if(!b||b.disabled)return;if(!wkey()){if(typeof pairShow==='function')pairShow(true);return;}runHaScript(b);});
+document.getElementById('hactl').addEventListener('click',e=>{const b=e.target.closest('button[data-script],button[data-do]');if(!b||b.disabled)return;if(!wkey()){if(typeof pairShow==='function')pairShow(true);return;}runHaScript(b);});
 syncHaCtl();
 function mcSet(on){
   const p=document.getElementById('mcpanel'),b=document.getElementById('mcOpen');
@@ -969,6 +994,8 @@ const ph=document.getElementById('frefresh');if(ph){const a=document.createEleme
 if(!wkey())pairShow(true);})();
 </script>
 
+<script>window.FAMCAL={worker:function(){return wurl()},key:function(){return wkey()},cls:'mcbtn',mount:function(b){document.getElementById('mcrow').appendChild(b);}};</script>
+<script src="famcal.js?v=20261202c"></script>
 <script>
 (function(){
 const BFAVS=[
