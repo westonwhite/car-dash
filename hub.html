@@ -10,9 +10,10 @@
 <style>
 :root{--bg:#04070c;--p:#0a1119;--p2:#0f1924;--line:#15324a;--fg:#e8f1fa;--mut:#7f93a8;--acc:#22d3ee;--acc2:#3ea6ff;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--mag:#e879f9;--r:14px}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}body{min-height:100%;overflow-x:hidden;overflow-y:visible}
 body{background-image:linear-gradient(rgba(34,211,238,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.035) 1px,transparent 1px);background-size:40px 40px}
-.app{height:100vh;display:grid;grid-template-rows:34px 32px 70px 64px 52px 64px minmax(0,1fr);gap:8px;padding:8px 10px 10px}
+.app{min-height:100vh;height:auto;display:grid;grid-template-rows:34px 32px 70px 64px 52px 64px minmax(360px,calc(100vh - 382px));grid-auto-rows:auto;gap:8px;padding:8px 10px 10px}
+.grid{height:100%;min-height:0}
 .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 svg.i{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* header */
@@ -171,6 +172,32 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 #avline .cat{min-width:46px;font-size:11px;padding:1px 0}
 #avline b{color:var(--fg)}
 
+
+/* Video Player embed: below the first-screen grid. Lazy-loaded on tap so the
+   Tesla browser is not hit with the player on every load. The same iframe is
+   position:fixed into a corner when you scroll up (never moved in the DOM, so
+   it does not reload or pause). Paired screens only. No change to the player's
+   own Drive-safe / in-motion picture behavior. */
+#tvp{min-height:0}
+#tvp[hidden]{display:none!important}
+#tvp .ph .src{flex:1}
+#tvpSlot{position:relative;min-height:clamp(420px,70vh,780px)}
+#tvpLoad,#tvpHold{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:0;padding:18px 22px;border:0;background:linear-gradient(180deg,#0a1724,#060b12);color:var(--fg);font:inherit;text-align:center;cursor:pointer;touch-action:manipulation;z-index:2}
+#tvpLoad strong{font-size:22px;font-weight:800}
+#tvpLoad span,#tvpHold span{font-size:15px;color:var(--mut);max-width:36em;line-height:1.35}
+#tvpHold{cursor:pointer}
+#tvp.on #tvpLoad{display:none}
+#tvpHold{display:none}
+#tvp.docked #tvpHold{display:flex}
+#tvpDock{display:none;position:absolute;inset:0;background:#071018;z-index:1}
+#tvp.on #tvpDock{display:block}
+#tvp.docked #tvpDock{position:fixed;inset:auto 10px 10px auto;width:min(480px,94vw);height:276px;z-index:7000;border:1px solid var(--acc);border-radius:12px;box-shadow:0 10px 36px rgba(0,0,0,.65);overflow:hidden}
+#tvp.docked #tvpDock iframe{position:absolute;left:0;right:0;top:48px;bottom:0;width:100%;height:calc(100% - 48px)}
+#tvpDockBack{display:none}
+#tvp.docked #tvpDockBack{display:flex;position:absolute;left:0;right:0;top:0;height:48px;align-items:center;justify-content:center;gap:8px;margin:0;border:0;border-bottom:1px solid var(--line);background:#0a1724;color:var(--acc);font-family:inherit;font-size:14px;font-weight:700;line-height:1;letter-spacing:.4px;cursor:pointer;z-index:2;touch-action:manipulation}
+#tvpUnload{display:none}
+#tvp.on #tvpUnload{display:flex}
+
 /* ===== partial-screen (Tesla browser beside the car map, ~950x620): one-screen compact layout ===== */
 
 /* home status strip (HA via Worker /ha-status). Action buttons live in the Mission Control drawer. */
@@ -253,7 +280,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   .bfavs button,.bfavs a{min-height:52px;font-size:17px}
 }
 @media (max-width:1299px){
-  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+  html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:visible}
   .app{height:auto;min-height:100vh;display:flex;flex-direction:column;padding:5px 6px 10px;gap:5px}
   .app>*{min-width:0;flex:none}
   #stk{order:-2;height:32px}
@@ -297,6 +324,9 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   .ftile{padding:4px 7px}
   .ftile .big{font-size:16px}
   #avline{font-size:12px}
+  #tvp{order:5;height:clamp(420px,72vh,820px)}
+  #tvpSlot{min-height:0}
+  #tvp.docked #tvpDock{width:min(340px,42vw);height:228px}
 }
 @media (max-width:1299px) and (min-height:760px){ .p-nav,.p-fleet{height:clamp(360px,calc(100vh - 278px),900px)} }
 /* 1024-class Tesla windows: keep Ideas off the header row so clock and weather stay intact */
@@ -316,7 +346,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 }
 /* short full-screen windows */
 @media (min-width:1300px) and (max-height:760px){
-  .app{grid-template-rows:32px 30px 56px 58px 44px 64px minmax(0,1fr);gap:6px;padding:6px 8px 8px}
+  .app{grid-template-rows:32px 30px 56px 58px 44px 64px minmax(320px,calc(100vh - 334px));grid-auto-rows:auto;gap:6px;padding:6px 8px 8px}
   #mcOpen{min-height:64px;font-size:20px}
   .brand b{font-size:18px}#clock{font-size:34px}#wx .t{font-size:26px}.hbtn{height:42px}.go{height:48px}
   button.hbtn.todo{padding:0 10px}
@@ -395,6 +425,15 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
     <div class="pb scroll news" id="news"><div class="err">Loading headlines…</div></div>
   </section>
 </div>
+
+<section class="panel p-tvp" id="tvp" hidden>
+  <div class="ph"><i class="pd"></i>Video Player<span class="src">Tesla Video Player · tap to load, keeps playing as you scroll</span><button type="button" class="fbtn" id="tvpUnload" title="Unload the player to free memory">Unload</button><a href="https://desktop-582vb5k.tail31daf7.ts.net/">open ↗</a></div>
+  <div class="pb" id="tvpSlot">
+    <button type="button" id="tvpLoad"><strong>Tap to load the Video Player</strong><span>It stays playing while you scroll back up to traffic, TeslaNav, and the cop watch.</span></button>
+    <button type="button" id="tvpHold"><strong>Playing in the corner</strong><span>Tap to bring the full player back here. Scrolling does not pause it.</span></button>
+    <div id="tvpDock"><button type="button" id="tvpDockBack">Show full player</button></div>
+  </div>
+</section>
 </div>
 
 <div id="mcpanel" hidden>
@@ -986,7 +1025,7 @@ g.disabled=true;m.className='';m.textContent='Pairing…';
 try{const r=await fetch(wurl()+'/pair/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),cache:'no-store'});
 if(r.ok){const j=await r.json();if(!j.k)throw new Error('bad response');
 try{localStorage.setItem(WK_KEY,j.k);}catch(e){throw new Error('this browser blocked storage');}
-i.value='';m.className='ok';m.textContent='Paired ✓';setTimeout(()=>pairShow(false),900);fleet();navPoll();loadEta();haPoll();}
+i.value='';m.className='ok';m.textContent='Paired ✓';setTimeout(()=>pairShow(false),900);fleet();navPoll();loadEta();haPoll();if(window.tvpSync)tvpSync();}
 else{m.className='bad';m.textContent=r.status===404?'Invalid PIN. Try again.':r.status===429?'Too many attempts — wait 15 minutes and try again.':'Pairing failed (HTTP '+r.status+').';}}
 catch(e){m.className='bad';m.textContent='Pairing failed: '+e.message;}
 g.disabled=false;});
@@ -995,7 +1034,96 @@ if(!wkey())pairShow(true);})();
 </script>
 
 <script>window.FAMCAL={worker:function(){return wurl()},key:function(){return wkey()},cls:'mcbtn',mount:function(b){document.getElementById('mcrow').appendChild(b);}};</script>
-<script src="famcal.js?v=20261202c"></script>
+<script src="famcal.js?v=20261202d"></script>
+<script>
+/* Paired-only Video Player panel. iframe is created on tap (not on page load).
+   Docking uses CSS position:fixed on the same node — never reparented — so the
+   player keeps playing while the hub is scrolled. This does not change or
+   bypass the player's Drive-safe / in-motion behavior. */
+(function(){
+const SRC='https://desktop-582vb5k.tail31daf7.ts.net/';
+const panel=document.getElementById('tvp');
+const dock=document.getElementById('tvpDock');
+const loadBtn=document.getElementById('tvpLoad');
+const holdBtn=document.getElementById('tvpHold');
+const backBtn=document.getElementById('tvpDockBack');
+const unloadBtn=document.getElementById('tvpUnload');
+if(!panel||!dock||!loadBtn)return;
+let frame=null,io=null,revealingUntil=0;
+
+function ensureFrame(){
+  if(frame)return frame;
+  frame=document.createElement('iframe');
+  frame.id='tvpf';
+  frame.title='Tesla Video Player';
+  frame.setAttribute('allow','autoplay; fullscreen');
+  frame.setAttribute('referrerpolicy','no-referrer-when-downgrade');
+  dock.appendChild(frame);
+  frame.src=SRC;
+  return frame;
+}
+function syncDock(){
+  if(!panel.classList.contains('on')||panel.hidden){
+    panel.classList.remove('docked');
+    return;
+  }
+  if(Date.now()<revealingUntil){
+    panel.classList.remove('docked');
+    return;
+  }
+  const r=panel.getBoundingClientRect();
+  const vh=window.innerHeight||document.documentElement.clientHeight||0;
+  const visible=r.bottom>120&&r.top<vh-80;
+  panel.classList.toggle('docked',!visible);
+}
+function watch(){
+  if(io){try{io.disconnect();}catch(e){}}
+  if(typeof IntersectionObserver==='function'){
+    io=new IntersectionObserver(function(){syncDock();},{threshold:[0,0.12,0.4,1],root:null,rootMargin:'0px'});
+    io.observe(panel);
+  }
+  syncDock();
+}
+function load(){
+  if(typeof wkey!=='function'||!wkey()){
+    if(typeof pairShow==='function')pairShow(true);
+    return;
+  }
+  ensureFrame();
+  panel.classList.add('on');
+  watch();
+}
+function unload(){
+  panel.classList.remove('on','docked');
+  if(frame){
+    try{frame.src='about:blank';}catch(e){}
+    if(frame.parentNode)frame.parentNode.removeChild(frame);
+    frame=null;
+  }
+}
+function reveal(){
+  revealingUntil=Date.now()+800;
+  panel.classList.remove('docked');
+  try{panel.scrollIntoView(true);}catch(e){}
+  syncDock();
+}
+function tvpSync(){
+  const on=typeof wkey==='function'&&!!wkey();
+  panel.hidden=!on;
+  if(!on)unload();
+  else if(panel.classList.contains('on'))watch();
+}
+window.tvpSync=tvpSync;
+loadBtn.addEventListener('click',load);
+holdBtn.addEventListener('click',reveal);
+backBtn.addEventListener('click',reveal);
+if(unloadBtn)unloadBtn.addEventListener('click',unload);
+addEventListener('scroll',syncDock,{passive:true});
+addEventListener('resize',syncDock);
+document.addEventListener('visibilitychange',syncDock);
+tvpSync();
+})();
+</script>
 <script>
 (function(){
 const BFAVS=[
