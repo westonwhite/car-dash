@@ -47,6 +47,7 @@ footer a{color:var(--acc2)}
   <a class="hbtn" href="hub.html"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Hub</a>
   <a class="hbtn" href="./"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Dash</a>
   <a class="hbtn" href="https://is.gd/westv"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 10l6 2-6 2z"/></svg>Video</a>
+  <a class="hbtn" href="deals.html">Deal finds</a>
   <button type="button" class="hbtn" id="reload"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Refresh</button>
   <div id="clock">--:--</div>
 </header>
@@ -58,9 +59,11 @@ footer a{color:var(--acc2)}
   <button type="button" data-k="deals">Deals</button>
 </div>
 <div class="meta" id="meta">Loading posts…</div>
+<div id="dealFinds" hidden></div>
 <div id="feed"><div class="err">Loading…</div></div>
 <footer id="foot"></footer>
 </div>
+<script src="deal-finds.js?v=20261202"></script>
 <script>
 const tz='America/New_York';
 const CAT={tesla:'Tesla',spacex:'SpaceX',aviation:'Aviation',deals:'Deals'};
@@ -141,6 +144,30 @@ function sectionCutoff(all, filter){
   return cutoffHours(pool);
 }
 let FEED=null, FILTER='all';
+function dealsFilterFromLocation(){
+  const q=new URLSearchParams(location.search);
+  const h=(location.hash||'').replace(/^#/,'').toLowerCase();
+  const v=(q.get('filter')||q.get('cat')||q.get('k')||h||'').toLowerCase();
+  return v==='deals'?'deals':'';
+}
+(function(){const d=dealsFilterFromLocation();if(d)FILTER=d;})();
+function syncFilterButtons(){
+  document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x.getAttribute('data-k')===FILTER));
+}
+function showDealFinds(){
+  const el=document.getElementById('dealFinds');
+  if(!el||!window.renderDealFinds)return;
+  if(FILTER==='deals'){
+    el.hidden=false;
+    renderDealFinds(el,{title:'Deal Hunter finds',moreHref:'deals.html',moreLabel:'Open deals page'});
+  }else if(FILTER==='all'){
+    el.hidden=false;
+    renderDealFinds(el,{title:'Deal Hunter finds',compact:true,limit:2,moreHref:'deals.html',moreLabel:'All finds'});
+  }else{
+    el.hidden=true;
+  }
+}
+
 function render(){
   const el=document.getElementById('feed');
   const meta=document.getElementById('meta');
@@ -149,6 +176,7 @@ function render(){
   const h=sectionCutoff(FEED.posts||[], FILTER);
   const upd=FEED.updated?new Date(FEED.updated).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:tz,timeZoneName:'short'}):'unknown';
   if(!rows.length){
+    showDealFinds();
     el.innerHTML='<div class="err">No posts in this category from the last day or so.</div>';
     meta.innerHTML='No recent posts · snapshot '+esc(upd);
     return;
@@ -157,6 +185,7 @@ function render(){
   const newest=when(times[times.length-1]);
   const oldest=when(times[0]);
   meta.innerHTML='<b>'+rows.length+'</b> posts from the last <b>'+h+'h</b> · newest '+esc(newest)+' · oldest '+esc(oldest)+' · snapshot '+esc(upd);
+  showDealFinds();
   el.innerHTML=rows.map(p=>{
     const av=p.avatar?`<img src="${esc(p.avatar)}" alt="" width="44" height="44">`:'';
     const img=p.image?`<img class="pic" src="${esc(p.image)}" alt="" loading="lazy">`:'';
@@ -177,15 +206,21 @@ async function load(){
   }catch(e){
     document.getElementById('feed').innerHTML='<div class="err">Could not load the X feed.</div>';
     meta.textContent='Feed unavailable';
+    showDealFinds();
   }
 }
 document.getElementById('filters').addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-k]'); if(!b)return;
   FILTER=b.getAttribute('data-k');
   document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));
+  try{
+    if(FILTER==='deals')history.replaceState(null,'','#deals');
+    else if((location.hash||'').toLowerCase()==='#deals')history.replaceState(null,'',location.pathname+location.search);
+  }catch(e){}
   render();
 });
 document.getElementById('reload').addEventListener('click',()=>{load();});
+syncFilterButtons();
 load();
 setInterval(load, 15*60*1000);
 </script>

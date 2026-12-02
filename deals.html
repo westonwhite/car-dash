@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deals · Mission Control</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#04070c;--p:#0a1119;--p2:#0f1924;--line:#15324a;--fg:#e8f1fa;--mut:#7f93a8;--acc:#22d3ee;--acc2:#3ea6ff;--ok:#34d399;--warn:#fbbf24;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{background-image:linear-gradient(rgba(34,211,238,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.035) 1px,transparent 1px);background-size:40px 40px}
+.app{min-height:100vh;display:flex;flex-direction:column;padding:10px 12px 24px;gap:10px}
+header{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#0a1724,#060b12);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.1;margin-right:4px}
+.brand b{font-size:22px;letter-spacing:3px;text-transform:uppercase}
+.brand span{font-size:11px;letter-spacing:3px;color:var(--acc);text-transform:uppercase}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 14px;border-radius:12px;background:var(--p2);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:17px;font-weight:600;white-space:nowrap;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.hbtn svg.i{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}
+.hbtn:hover,.hbtn:active{border-color:var(--acc);box-shadow:0 0 12px rgba(34,211,238,.35)}
+#clock{margin-left:auto;font-size:28px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#dealFinds{max-width:920px;width:100%;margin:0 auto}
+footer{max-width:920px;width:100%;margin:8px auto 0;color:var(--mut);font-size:13px;line-height:1.45}
+footer a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><b>Deals</b><span>Mission Control</span></div>
+  <a class="hbtn" href="hub.html"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Hub</a>
+  <a class="hbtn" href="./"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Dash</a>
+  <a class="hbtn" href="x.html#deals"><svg class="i" viewBox="0 0 24 24"><path d="M4 4l7.5 8.2L4 20h3.2l5.2-6.1L17.7 20H20l-7.6-8.4L20 4h-3.2l-4.9 5.8L6.4 4z" fill="currentColor" stroke="none"/></svg>X deals</a>
+  <button type="button" class="hbtn" id="reload"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Refresh</button>
+  <div id="clock">--:--</div>
+</header>
+<div id="dealFinds" data-deal-finds data-title="Deal Hunter finds"></div>
+<footer>Live Deal Hunter picks, newest first. Prices are from the day they were found — confirm the live price before buying. Tap a product to open the store, or Keepa for the price history. This page is static and token-free.</footer>
+</div>
+<script>
+const tz='America/New_York';
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz});}
+tick();setInterval(tick,1000);
+document.getElementById('reload').addEventListener('click',function(){
+  const el=document.getElementById('dealFinds');
+  if(window.renderDealFinds)renderDealFinds(el,{title:'Deal Hunter finds'});
+});
+</script>
+<script src="deal-finds.js?v=20261202"></script>
+</body>
+</html>
