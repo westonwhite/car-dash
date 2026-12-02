@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Miracle Whip · Mission Control</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="ideas.css">
 <link rel="stylesheet" href="suggest.css">
 <style>
@@ -159,21 +158,8 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 #tnr .kp b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
 #tnr .kp span{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
 #tnr.none .dst{color:var(--mut);font-weight:600}
-#fmap{flex:1 1 auto;min-height:150px;border-radius:10px;border:1px solid var(--line);background:#071018}
-.leaflet-container{font:12px/1.3 -apple-system,"Segoe UI",Roboto,sans-serif}
-.cpin{background:#0a1119;border:2px solid var(--acc);border-radius:12px;color:#e8f1fa;font-weight:700;font-size:11px;padding:1px 6px;white-space:nowrap;box-shadow:0 0 8px rgba(34,211,238,.5);display:inline-block;text-transform:capitalize}
-.cpw{position:relative;width:0;height:0}
-.cdot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid #0a1119;box-shadow:0 0 8px rgba(34,211,238,.8)}
-.carr{position:absolute;left:-11px;top:-11px;width:22px;height:22px;filter:drop-shadow(0 0 5px rgba(34,211,238,.9))}
-.dflag{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--mag);border:2px solid #fff;box-shadow:0 0 8px var(--mag)}
-.cpw .cpin{position:absolute;transform:none}
-.cpw.d-t .cpin{left:0;bottom:12px;transform:translateX(-50%)}
-.cpw.d-b .cpin{left:0;top:12px;transform:translateX(-50%)}
-.cpw.d-r .cpin{left:12px;top:0;transform:translateY(-50%)}
-.cpw.d-l .cpin{right:12px;top:0;transform:translateY(-50%)}
-.cpw.d-tr .cpin{left:8px;bottom:8px}.cpw.d-tl .cpin{right:8px;bottom:8px}
-.cpw.d-br .cpin{left:8px;top:8px}.cpw.d-bl .cpin{right:8px;top:8px}
-.cpw.dest .cpin{border-color:var(--mag);box-shadow:0 0 8px rgba(232,121,249,.5)}
+#rtwrap{flex:1 1 auto;min-height:150px;border-radius:10px;border:1px solid var(--line);background:#071018;overflow:hidden;position:relative}
+#rtwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
 .ftiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}
 .ftile{background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:5px 8px;min-width:0}
 .ftile .nm{display:block;font-size:12px;font-weight:700;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -378,7 +364,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   </section>
 
   <section class="panel p-fleet">
-    <div class="ph"><i class="pd"></i>Miracle Whip nav · Fleet<span class="src" id="fupd">fleet.json</span><button class="fbtn" id="frefresh" onclick="fleet();navPoll()" title="Refresh fleet"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+    <div class="ph"><i class="pd"></i>Smith Robotaxi · Fleet<span class="src" id="fupd">fleet.json</span><a href="https://westonwhite.github.io/smith-fleet-hq/?zoom=9">open ↗</a><button class="fbtn" id="frefresh" onclick="fleet();navPoll()" title="Refresh fleet"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
     <div class="pb" id="fleet"><div class="err">Loading fleet…</div></div>
   </section>
 
@@ -390,7 +376,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 
   <section class="panel p-hq">
     <div class="ph"><i class="pd"></i>Smith Robotaxi HQ<a href="https://westonwhite.github.io/smith-fleet-hq/">open ↗</a></div>
-    <div class="pb"><iframe id="hqf" data-src="https://westonwhite.github.io/smith-fleet-hq/" title="Smith Robotaxi HQ"></iframe></div>
+    <div class="pb"><iframe id="hqf" data-src="https://westonwhite.github.io/smith-fleet-hq/?zoom=9" title="Smith Robotaxi HQ"></iframe></div>
   </section>
 
   <section class="panel p-mkt">
@@ -454,7 +440,6 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 </div>
 
 <script src="waze_data.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const tz='America/New_York';
 const HOME_ADDR='1474 Lakeview Dr, Tarpon Springs, FL 34689',WORK_ADDR='2605 Enterprise Rd E Suite 168, Clearwater, FL 33759',GYM_ADDR='Crunch Fitness Countryside, 2591 State Road 580, Clearwater, FL 33761';
@@ -747,7 +732,7 @@ async function haPoll(){
   }
   renderHa();
 }
-let FLEET=null,NAV=null,FMAP=null,FLAYER=null,FMK=[];
+let FLEET=null,NAV=null;
 async function fleet(){const k=wkey();const btn=document.getElementById('frefresh');if(btn)btn.disabled=true;
 try{if(k){let r=await wfetch('/fleet');if(r.status>=500){await new Promise(z=>setTimeout(z,2500));r=await wfetch('/fleet');}
 if(!r.ok)throw new Error(r.status===401?'key rejected':'HTTP '+r.status);
@@ -761,34 +746,10 @@ try{const r=await wfetch('/car/'+MW+'/nav');if(!r.ok)throw new Error('HTTP '+r.s
 renderNav();}
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago';}
 function carStatus(c){if(c.charging_state==='Charging')return 'charging';if(c.shift_state&&c.shift_state!=='P'||(c.speed||0)>0)return 'driving';return c.state||'—';}
-const ARROW=h=>`<svg class="carr" viewBox="0 0 24 24" style="transform:rotate(${+h||0}deg)"><path d="M12 2l7.5 19-7.5-4.5L4.5 21z" fill="#22d3ee" stroke="#04121c" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-function mk(lat,lon,html,lbl,popup,cls=''){const m=L.marker([lat,lon],{icon:L.divIcon({className:'',html:`<div class="cpw d-t ${cls}">${html}<span class="cpin">${esc(lbl)}</span></div>`,iconSize:[0,0]})}).addTo(FLAYER);
-if(popup)m.bindPopup(popup);FMK.push({m,cls});return m;}
-function renderMap(){const el=document.getElementById('fmap');if(!el||!window.L)return;
-if(!FMAP){FMAP=L.map(el,{zoomControl:false,attributionControl:true});L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',{maxZoom:18,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(FMAP);FLAYER=L.layerGroup().addTo(FMAP);
-FMAP.on('zoomend moveend resize',layoutLabels);if(window.ResizeObserver)new ResizeObserver(()=>FMAP.invalidateSize()).observe(el);}
-FLAYER.clearLayers();FMK=[];const pts=[];const cars=FLEET&&FLEET.live?FLEET.cars:[];
-const nav=NAV&&!NAV.err&&NAV.lat!=null?NAV:null;
-cars.filter(c=>c.lat!=null&&c.lon!=null&&!(nav&&c.id===MW)).forEach(c=>{pts.push([c.lat,c.lon]);
-const isMW=c.id===MW;mk(c.lat,c.lon,isMW?ARROW(c.heading):'<i class="cdot"></i>',`${c.name} · ${c.battery_level??'—'}%`,
-`<b>${esc(c.name)}</b><br>${c.battery_level??'—'}% · ${Math.round(c.est_range_mi||0)} mi<br>${carStatus(c)}${c.locked===false?' · UNLOCKED':''}<br>${c.updated?ago(c.updated):''}`);});
-let routePts=null;
-if(nav){const car=[nav.lat,nav.lon];pts.push(car);
-mk(nav.lat,nav.lon,ARROW(nav.heading),`${nav.name||'Miracle Whip'} · ${nav.battery_level??'—'}%`,`<b>${esc(nav.name)}</b><br>${nav.battery_level??'—'}% · heading ${nav.heading??'—'}°<br>${nav.speed?nav.speed+' mph':nav.shift_state||'Parked'}<br>${nav.updated?ago(nav.updated):''}`);
-if(nav.active_route&&nav.route_latitude!=null&&nav.route_longitude!=null){const d=[nav.route_latitude,nav.route_longitude];
-L.polyline([car,d],{color:'#e879f9',weight:3,opacity:.85,dashArray:'7 7'}).addTo(FLAYER);
-mk(d[0],d[1],'<i class="dflag"></i>',nav.route_destination||'Destination',null,'dest');routePts=[car,d];}}
-const sig=JSON.stringify([(routePts||pts).map(p=>[+p[0].toFixed(3),+p[1].toFixed(3)]),!!routePts]);
-if(sig!==FMAP._sig){FMAP._sig=sig;
-if(routePts)FMAP.fitBounds(routePts,{padding:[36,36],maxZoom:14});
-else if(pts.length>1)FMAP.fitBounds(pts,{padding:[36,36],maxZoom:13});else if(pts.length)FMAP.setView(pts[0],13);else FMAP.setView([28.08,-82.7],10);}
-layoutLabels();setTimeout(()=>{FMAP.invalidateSize();layoutLabels();},60);}
-/* greedy label placement so nearby markers' labels don't stack */
-function layoutLabels(){if(!FMAP||!FMK.length)return;const D=['t','b','r','l','tr','br','tl','bl'],grp=[];
-FMK.forEach(o=>{const p=FMAP.latLngToContainerPoint(o.m.getLatLng());let g=grp.find(g=>Math.abs(g.x-p.x)<70&&Math.abs(g.y-p.y)<34);if(!g){g={x:p.x,y:p.y,n:0};grp.push(g);}
-const d=D[g.n++%D.length];const el=o.m.getElement();const cw=el&&el.querySelector('.cpw');if(cw)cw.className='cpw d-'+d+(o.cls?' '+o.cls:'');});}
-function ensureFleetDom(){if(document.getElementById('fmap'))return;
-document.getElementById('fleet').innerHTML='<div id="tnr" class="none"><span class="dst">Miracle Whip nav…</span></div><div id="fmap"></div><div id="fnp"></div><div class="ftiles" id="ftiles"></div><a id="avline" href="comanche.html"></a>';FMAP=null;renderAvline();}
+const HQ_SRC='https://westonwhite.github.io/smith-fleet-hq/?zoom=9';
+function ensureFleetDom(){if(document.getElementById('rtwrap'))return;
+document.getElementById('fleet').innerHTML='<div id="tnr" class="none"><span class="dst">Miracle Whip nav…</span></div><div id="rtwrap"><iframe id="rtmap" title="Smith Robotaxi" allow="geolocation; fullscreen"></iframe></div><div id="fnp"></div><div class="ftiles" id="ftiles"></div><a id="avline" href="comanche.html"></a>';
+const f=document.getElementById('rtmap');if(f)f.src=HQ_SRC;renderAvline();}
 function renderNav(){ensureFleetDom();const el=document.getElementById('tnr');const n=NAV;
 if(!wkey()){el.className='none';el.innerHTML='<span class="dst">Tesla nav · pair this screen to see the Miracle Whip’s route</span>';}
 else if(!n){el.className='none';el.innerHTML='<span class="dst">Tesla nav · loading…</span>';}
@@ -799,13 +760,13 @@ el.innerHTML=`<span class="dst">${esc(n.route_destination||'Destination')}<small
 <span class="kp"><b>${n.route_miles_to_arrival!=null?(Math.round(n.route_miles_to_arrival*10)/10):'—'}</b><span>miles</span></span>
 <span class="kp"><b>${e!=null?Math.round(e)+'%':'—'}</b><span>arrive</span></span>`;}
 else{el.className='none';el.innerHTML=`<span class="dst">No active route<small>Tesla nav · ${esc(n.name||'Miracle Whip')} · ${n.speed?n.speed+' mph':n.shift_state&&n.shift_state!=='P'?n.shift_state:'parked'} · ${n.battery_level??'—'}%${n.updated?' · '+ago(n.updated):''}</small></span>`;}
-renderMap();}
+}
 function renderFleet(){if(!FLEET)return;ensureFleetDom();
 const up=document.getElementById('fupd');up.textContent=FLEET.live?'Tessie live · '+ago(FLEET.updated):(FLEET.why==='Not paired'?'Not paired · fleet.json':'Worker '+FLEET.why+' · fleet.json')+(FLEET.updated?' · '+ago(FLEET.updated):'');
 const col=b=>b>=50?'var(--ok)':b>=25?'var(--warn)':'var(--bad)';
 document.getElementById('ftiles').innerHTML=(FLEET.cars||[]).map(c=>{const b=c.battery_level,st=carStatus(c);return `<div class="ftile"><span class="nm">${esc(c.name)}</span><div class="ln"><span class="big mono">${b??'—'}%</span><span class="sub">${c.est_range_mi!=null?Math.round(c.est_range_mi)+' mi':''}</span><span class="st ${st}">${st}${c.locked===false?' · unlocked':''}</span></div><div class="bar"><i style="width:${b||0}%;background:${col(b||0)}"></i></div></div>`;}).join('')||'<div class="err">No fleet data</div>';
 document.getElementById('fnp').innerHTML=FLEET.live?'':`<div class="np">${FLEET.why==='Not paired'?'Not paired — tap Pair once on this browser. Showing fleet.json snapshot.':'Live data unavailable ('+esc(FLEET.why)+'). Showing fleet.json snapshot.'}</div>`;
-renderMap();}
+}
 /* headlines (NYT RSS sends Access-Control-Allow-Origin: *) */
 async function rss(u){const x=new DOMParser().parseFromString(await (await tfetch(u)).text(),'text/xml');return [...x.querySelectorAll('item')].map(i=>({t:i.querySelector('title')?.textContent,l:i.querySelector('link')?.textContent}));}
 async function news(){const el=document.getElementById('news');try{
