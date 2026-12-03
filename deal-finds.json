@@ -1,5 +1,62 @@
 [
   {
+    "date_found": "2026-12-03T07:05:00-05:00",
+    "item": "WENZEFZZB 4-season inflatable glamping cabin tent with stove jack, 9.8x6.9 ft (Used - Very Good)",
+    "store": "Amazon",
+    "price": 134.62,
+    "usual_price": 269.99,
+    "usual_source": "Keepa Buy Box new ($229.99-$269.99 for 3 months)",
+    "pct_off": 50,
+    "seller": "Amazon Resale",
+    "shipping": "free shipping",
+    "keepa_url": "https://keepa.com/#!product/1-B0CGLKWS8T",
+    "product_url": "https://www.amazon.com/dp/B0CGLKWS8T",
+    "comparables": [
+      {
+        "name": "Aoxun inflatable tent 4-10 person",
+        "price": 229.99,
+        "url": "https://www.amazon.com/dp/B0HDS2QSRF"
+      },
+      {
+        "name": "4-Season inflatable tent 4-6 person",
+        "price": 269.99,
+        "url": "https://www.amazon.com/dp/B0HH8VNND6"
+      }
+    ],
+    "image_url": "https://m.media-amazon.com/images/I/81+FCojFiOL._AC_AIweblab1392912,T2_SF1358,1358_PQ60_.jpg"
+  },
+  {
+    "date_found": "2026-12-03T07:05:00-05:00",
+    "item": "Guardian 10543 Pitch Pro Slotted Roof Anchor, 25-pack (probable price error)",
+    "store": "Amazon",
+    "price": 43.16,
+    "usual_price": 470,
+    "usual_source": "Keepa 365-day chart",
+    "pct_off": 91,
+    "seller": "PNWB Office Products",
+    "shipping": "free shipping",
+    "keepa_url": "https://keepa.com/#!product/1-B0C2D35GW6",
+    "product_url": "https://www.amazon.com/dp/B0C2D35GW6",
+    "comparables": [
+      {
+        "name": "Guardian 10545 roof anchor 25-pack",
+        "price": 471.64,
+        "url": "https://www.amazon.com/dp/B0C28HXN3L"
+      },
+      {
+        "name": "Guardian 10540 roof anchor (single)",
+        "price": 23.65,
+        "url": "https://www.amazon.com/dp/B0BYH28LQ2"
+      },
+      {
+        "name": "Guardian 00710 Snappy anchor",
+        "price": 247.99,
+        "url": "https://www.amazon.com/dp/B004C04KO6"
+      }
+    ],
+    "image_url": "https://m.media-amazon.com/images/I/81fW6mqdESL._AC_AIweblab1392912,T2_SF1044,1044_PQ60_.jpg"
+  },
+  {
     "date_found": "2026-12-02",
     "item": "StableEase 10x10 inflatable gazebo",
     "store": "Amazon",
