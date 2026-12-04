@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Miracle Whip · Energy</title>
+<style>
+:root{--bg:#04070c;--p:#0a1119;--p2:#0f1924;--line:#15324a;--fg:#e8f1fa;--mut:#7f93a8;--acc:#22d3ee;--acc2:#3ea6ff;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.4;-webkit-font-smoothing:antialiased}
+body{background-image:linear-gradient(to right,rgba(34,211,238,.035) 1px,transparent 1px),linear-gradient(to bottom,rgba(34,211,238,.035) 1px,transparent 1px);background-size:40px 40px;min-height:100vh}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 16px 36px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--p);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
+.b-title{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:14px;line-height:1.1}
+.b-sub{font-size:11px;color:var(--acc);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--p2);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--acc);background:#132233}
+.btn.active{border-color:var(--acc);color:var(--acc);background:rgba(34,211,238,.08)}
+.clock{font-size:13px;color:var(--mut);font-weight:600;margin-left:auto}
+.banner{display:none;align-items:center;justify-content:space-between;gap:12px;background:rgba(248,113,113,.1);border:1px solid var(--bad);border-radius:var(--r);padding:10px 14px;margin-bottom:12px;font-size:14px}
+.banner.show{display:flex;flex-wrap:wrap}
+.modebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--p);border:1px solid var(--ok);border-radius:11px;padding:8px 14px;margin-bottom:10px;font-size:14px;font-weight:600}
+.modebar.dim{border-color:var(--line);color:var(--mut)}
+.modebar .status{font-size:12px;font-weight:500}
+.st-ok{color:var(--ok)}.st-warn{color:var(--warn)}.st-bad{color:var(--bad)}
+.card{background:var(--p);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.scene-wrap{padding:10px 10px 14px;overflow:hidden}
+.scene-wrap.dim svg{opacity:.42;filter:saturate(.5)}
+svg.scene{width:100%;height:auto;display:block;overflow:visible}
+@keyframes chargePulse{0%,100%{stroke-opacity:.95;stroke-width:3}50%{stroke-opacity:.35;stroke-width:2}}
+.chg-ring{animation:chargePulse 1.6s ease-in-out infinite}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0 10px}
+.sec-hd h2{margin:0;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.totals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tcard{background:var(--p);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden}
+.tcard .bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+.tcard .lbl{font-size:12px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.tcard .val{font-size:24px;font-weight:700;line-height:1.15}
+.tcard .unit{font-size:13px;color:var(--mut);font-weight:500;margin-left:3px}
+.tcard .sub{font-size:11px;color:var(--mut);margin-top:5px;line-height:1.35}
+.chart-wrap{position:relative}
+.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px}
+.leg-item{display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:3px 7px;border-radius:6px;border:1px solid transparent;user-select:none}
+.leg-item:hover{background:var(--p2)}
+.leg-item.off{opacity:.38}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.tip{position:fixed;pointer-events:none;z-index:50;background:rgba(10,17,25,.96);border:1px solid var(--acc);border-radius:9px;padding:7px 10px;font-size:12px;color:var(--fg);box-shadow:0 8px 24px rgba(0,0,0,.6);display:none;max-width:260px}
+.tabs{display:flex;gap:6px}
+.car-tl{background:var(--p);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.car-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.car-id{display:flex;align-items:center;gap:10px}
+.car-id img{width:54px;height:21px;object-fit:contain}
+.car-name{font-size:16px;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--p2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--fg)}
+.tl-svg{width:100%;height:auto;display:block}
+.ev-list{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:4px}
+.ev-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:4px 6px;border-radius:6px;background:rgba(15,25,36,.5)}
+.ev-l{display:flex;align-items:center;gap:8px;min-width:0}
+.ev-t{color:var(--mut);white-space:nowrap}
+.ev-k{font-weight:600}
+.ev-r{color:var(--mut);white-space:nowrap}
+.show-more{background:none;border:none;color:var(--acc);font-size:12px;font-weight:600;cursor:pointer;padding:4px 0;text-align:left}
+@media(max-width:600px){.wrap{padding:8px 10px 28px}.tcard .val{font-size:20px}.clock{width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="pulse" id="hdrPulse"></div>
+      <div>
+        <div class="b-title">Miracle Whip</div>
+        <div class="b-sub">Energy</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a class="btn" href="./">Dash</a>
+      <button class="btn" id="btnRefresh" type="button">Refresh</button>
+      <a class="btn" href="https://westonwhite.github.io/grok-links/" target="_blank" rel="noopener">Links</a>
+    </nav>
+    <div class="clock num" id="clock">--:--:--</div>
+  </header>
+
+  <div class="banner" id="authBanner">
+    <span>Pair this screen on the Dash first to view live Energy &amp; Tesla data.</span>
+    <a class="btn" href="./">Go to Dash</a>
+  </div>
+
+  <div class="modebar dim" id="modeBar">
+    <span id="modeText">Connecting…</span>
+    <span class="status num" id="liveStatus">Waiting for data</span>
+  </div>
+
+  <div class="card scene-wrap dim" id="sceneCard">
+    <svg class="scene" id="sceneSvg" viewBox="0 100 1024 400" preserveAspectRatio="xMidYMid meet" aria-label="Home energy flow">
+      <defs>
+        <filter id="glowSoft" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="3" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glowWin" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Backgrounds -->
+      <rect x="732" y="114" width="276" height="276" rx="12" fill="#0B0E14"/>
+      <rect x="16" y="418" width="128" height="22" rx="8" fill="#0F2E1A"/>
+
+      <!-- Flow Paths (behind house/cars/chips) -->
+      <g id="flowPaths">
+        <path id="fp-solar" d="M 420 185 Q 420 210 420 236" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+        <path id="fp-grid" d="M 118 295 Q 200 295 290 305" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+        <path id="fp-caroline" d="M 550 265 Q 645 210 748 178" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+        <path id="fp-miracle" d="M 550 295 Q 645 305 748 310" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+        <path id="fp-ac" d="M 550 345 Q 645 415 744 456" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <g id="flowDots"></g>
+
+      <!-- Roof & House & Garage -->
+      <polyline points="276,217 420,128 564,217" fill="none" stroke="#64748B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="550" y1="215" x2="708" y2="240" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
+      <rect id="houseBody" x="290" y="215" width="260" height="175" fill="#11161D" stroke="#334155" stroke-width="2"/>
+      <rect x="550" y="240" width="154" height="150" fill="#11161D" stroke="#334155" stroke-width="2"/>
+      <text x="627" y="264" text-anchor="middle" fill="#64748B" font-size="11" font-weight="700" letter-spacing="1">GARAGE</text>
+      <rect x="566" y="276" width="122" height="110" fill="#78350F"/>
+      <g stroke="#451A03" stroke-width="1.5">
+        <line x1="566" y1="298" x2="688" y2="298"/>
+        <line x1="566" y1="320" x2="688" y2="320"/>
+        <line x1="566" y1="342" x2="688" y2="342"/>
+        <line x1="566" y1="364" x2="688" y2="364"/>
+      </g>
+
+      <!-- Sun -->
+      <g id="sunGroup" transform="translate(258,148)">
+        <circle id="sunCore" cx="0" cy="0" r="10" fill="#4B5563"/>
+        <g id="sunRays" stroke="#4B5563" stroke-width="2" stroke-linecap="round">
+          <line x1="0" y1="-14" x2="0" y2="-21"/>
+          <line x1="0" y1="14" x2="0" y2="21"/>
+          <line x1="-14" y1="0" x2="-21" y2="0"/>
+          <line x1="14" y1="0" x2="21" y2="0"/>
+          <line x1="-10" y1="-10" x2="-15" y2="-15"/>
+          <line x1="10" y1="-10" x2="15" y2="-15"/>
+          <line x1="-10" y1="10" x2="-15" y2="15"/>
+          <line x1="10" y1="10" x2="15" y2="15"/>
+        </g>
+      </g>
+
+      <!-- 6 Roof Solar Panels -->
+      <g id="solarPanels">
+        <rect x="372" y="166" width="28" height="15" rx="2" fill="#283244" stroke="#475569"/>
+        <rect x="404" y="166" width="28" height="15" rx="2" fill="#283244" stroke="#475569"/>
+        <rect x="436" y="166" width="28" height="15" rx="2" fill="#283244" stroke="#475569"/>
+        <rect x="372" y="185" width="28" height="15" rx="2" fill="#283244" stroke="#475569"/>
+        <rect x="404" y="185" width="28" height="15" rx="2" fill="#283244" stroke="#475569"/>
+        <rect x="436" y="185" width="28" height="15" rx="2" fill="#283244" stroke="#475569"/>
+      </g>
+
+      <!-- House Interior -->
+      <text id="houseText" x="420" y="262" text-anchor="middle" fill="#e8f1fa" font-size="32" font-weight="700" class="num">HOME —</text>
+      <rect id="winL" x="310" y="300" width="40" height="40" rx="4" fill="#1E293B"/>
+      <rect id="winR" x="498" y="300" width="40" height="40" rx="4" fill="#1E293B"/>
+      <rect x="400" y="330" width="40" height="60" fill="#334155"/>
+
+      <!-- Transmission Tower -->
+      <g stroke="#38BDF8" stroke-width="2" stroke-linecap="round" fill="none">
+        <line x1="70" y1="360" x2="90" y2="270"/>
+        <line x1="110" y1="360" x2="90" y2="270"/>
+        <line x1="62" y1="295" x2="118" y2="295"/>
+        <line x1="68" y1="317" x2="112" y2="317"/>
+        <line x1="74" y1="339" x2="106" y2="339"/>
+        <line x1="75" y1="339" x2="101" y2="317"/>
+        <line x1="105" y1="339" x2="79" y2="317"/>
+      </g>
+
+      <!-- SOLAR Chip -->
+      <g>
+        <rect id="chipSolar" x="16" y="114" width="174" height="60" rx="12" fill="#0D1117" stroke="#FFD21F" stroke-width="2" stroke-opacity=".4"/>
+        <text x="28" y="135" fill="#FFD21F" font-size="13" font-weight="700">SOLAR</text>
+        <text id="capSolar" x="80" y="135" fill="#94A3B8" font-size="12">idle</text>
+        <text id="valSolar" x="28" y="162" fill="#e8f1fa" font-size="24" font-weight="700" class="num">—</text>
+      </g>
+
+      <!-- GRID Chip -->
+      <g>
+        <rect id="chipGrid" x="16" y="182" width="174" height="66" rx="12" fill="#0D1117" stroke="#38BDF8" stroke-width="2" stroke-opacity=".4"/>
+        <text x="28" y="204" fill="#38BDF8" font-size="13" font-weight="700">GRID</text>
+        <text id="capGrid" x="72" y="204" fill="#94A3B8" font-size="12">near zero</text>
+        <text id="valGrid" x="28" y="234" fill="#e8f1fa" font-size="24" font-weight="700" class="num">—</text>
+      </g>
+
+      <!-- Caroline's Whip -->
+      <g>
+        <rect id="ringCaroline" x="713" y="151.5" width="126" height="53" rx="12" fill="none" stroke="#EF4444" stroke-width="3" opacity="0" class="chg-ring"/>
+        <polyline id="boltCaroline" points="778,136 771,146 777,146 773,154" fill="none" stroke="#FFD21F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+        <image id="imgCaroline" href="energy-img/caroline.png" x="717" y="155.5" width="118" height="45" opacity=".3" preserveAspectRatio="xMidYMid meet"/>
+        <rect id="chipCaroline" x="828" y="124" width="174" height="108" rx="12" fill="#0D1117" stroke="#EF4444" stroke-width="2" stroke-opacity=".4"/>
+        <text x="840" y="149" fill="#EF4444" font-size="16" font-weight="700">Caroline's Whip</text>
+        <text id="valCaroline" x="840" y="184" fill="#e8f1fa" font-size="24" font-weight="700" class="num">—</text>
+        <text id="capCaroline" x="840" y="212" fill="#94A3B8" font-size="12">—</text>
+      </g>
+
+      <!-- Miracle Whip -->
+      <g>
+        <rect id="ringMiracle" x="713" y="283.5" width="126" height="53" rx="12" fill="none" stroke="#F59E0B" stroke-width="3" opacity="0" class="chg-ring"/>
+        <polyline id="boltMiracle" points="778,268 771,278 777,278 773,286" fill="none" stroke="#FFD21F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+        <image id="imgMiracle" href="energy-img/miracle.png" x="717" y="287.5" width="118" height="45" opacity=".3" preserveAspectRatio="xMidYMid meet"/>
+        <rect id="chipMiracle" x="828" y="256" width="174" height="108" rx="12" fill="#0D1117" stroke="#F59E0B" stroke-width="2" stroke-opacity=".4"/>
+        <text x="840" y="281" fill="#F59E0B" font-size="16" font-weight="700">Miracle Whip</text>
+        <text id="valMiracle" x="840" y="316" fill="#e8f1fa" font-size="24" font-weight="700" class="num">—</text>
+        <text id="capMiracle" x="840" y="344" fill="#94A3B8" font-size="12">—</text>
+      </g>
+
+      <!-- A/C Icon & Chip -->
+      <g>
+        <rect id="acIconBox" x="744" y="436" width="40" height="40" rx="8" fill="#0D1117" stroke="#334155" stroke-width="2"/>
+        <g id="acFlake" stroke="#64748B" stroke-width="2" stroke-linecap="round">
+          <line x1="764" y1="446" x2="764" y2="466"/>
+          <line x1="755" y1="451" x2="773" y2="461"/>
+          <line x1="773" y1="451" x2="755" y2="461"/>
+        </g>
+        <rect id="chipAc" x="800" y="440" width="200" height="64" rx="12" fill="#0D1117" stroke="#14B8A6" stroke-width="2" stroke-opacity=".4"/>
+        <text x="812" y="462" fill="#14B8A6" font-size="13" font-weight="700">Upstairs A/C</text>
+        <text id="valAc" x="812" y="489" fill="#e8f1fa" font-size="20" font-weight="700" class="num">—</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Section 2: Daily Totals -->
+  <div class="sec-hd"><h2>Today</h2></div>
+  <div class="totals-grid" id="totalsGrid"></div>
+
+  <!-- Section 3: Power Today Chart -->
+  <div class="sec-hd"><h2>Power Today</h2></div>
+  <div class="card chart-wrap">
+    <svg id="powerChart" viewBox="0 0 900 260" style="width:100%;height:auto;display:block;touch-action:none" aria-label="Power today chart"></svg>
+    <div class="legend" id="chartLegend"></div>
+  </div>
+
+  <!-- Section 4: Tesla Timeline -->
+  <div class="sec-hd">
+    <h2>What the Teslas did</h2>
+    <div class="tabs" id="tlTabs">
+      <button class="btn active" data-range="today" type="button">Today</button>
+      <button class="btn" data-range="yesterday" type="button">Yesterday</button>
+      <button class="btn" data-range="24h" type="button">Last 24h</button>
+    </div>
+  </div>
+  <div id="tlContainer"></div>
+  <div class="legend" style="margin-top:6px">
+    <span class="leg-item" style="cursor:default"><i class="sw" style="background:#3EA6FF"></i>Driving</span>
+    <span class="leg-item" style="cursor:default"><i class="sw" style="background:#34D399"></i>Charging</span>
+    <span class="leg-item" style="cursor:default"><i class="sw" style="background:#1E293B;border:1px solid #334155"></i>Parked</span>
+    <span class="leg-item" style="cursor:default"><i class="sw" style="background:#0B1220;border:1px solid #334155"></i>Asleep</span>
+    <span class="leg-item" style="cursor:default"><i class="sw" style="background:#14B8A6"></i>Home</span>
+    <span class="leg-item" style="cursor:default"><i class="sw" style="background:#A78BFA"></i>Work</span>
+    <span class="leg-item" style="cursor:default"><i class="sw" style="background:#FB923C"></i>Gym</span>
+    <span class="leg-item" style="cursor:default"><i class="sw" style="background:#64748B"></i>Away</span>
+  </div>
+</div>
+<div class="tip" id="tooltip"></div>
+
+<script>
+(() => {
+  'use strict';
+  const WK_KEY = 'tesla_worker_key';
+  const WK_URL = 'tesla_worker_url';
+  const WORKER_DEFAULT = 'https://tesla-fleet.smithfleet.workers.dev';
+
+  // Parse hash k=... & w=... once on load
+  (function initAuthFromHash() {
+    if (!location.hash || location.hash.length < 2) return;
+    const p = new URLSearchParams(location.hash.slice(1));
+    const k = p.get('k'), w = p.get('w');
+    if (k) localStorage.setItem(WK_KEY, k);
+    if (w) localStorage.setItem(WK_URL, w);
+    if (k || w) history.replaceState(null, '', location.pathname + location.search);
+  })();
+
+  const wkey = () => localStorage.getItem(WK_KEY) || '';
+  const wurl = () => (localStorage.getItem(WK_URL) || WORKER_DEFAULT).replace(/\/+$/, '');
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = v => (typeof v === 'number' && Number.isFinite(v)) ? v : null;
+  const fmtW = w => {
+    const v = num(w);
+    if (v === null) return '—';
+    return v >= 1000 ? (v / 1000).toFixed(2) + ' kW' : Math.round(v) + ' W';
+  };
+  const fmtKwh = k => {
+    const v = num(k);
+    return v === null ? '—' : v.toFixed(1);
+  };
+  const fmtHm = min => {
+    const m = num(min);
+    if (m === null) return '0m';
+    const r = Math.round(m);
+    const h = Math.floor(r / 60), mm = r % 60;
+    return h > 0 ? `${h}h ${mm}m` : `${mm}m`;
+  };
+  const fmtClock = ts => {
+    if (!ts) return '';
+    return new Date(ts * 1000).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+  };
+
+  // Clock
+  function tickClock() {
+    $('clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // State
+  let energyData = null;
+  let lastEnergyAt = 0;
+  let tlRange = 'today';
+  let tlData = null;
+  let todayCarCharge = { caroline: null, miracle: null };
+  let showAllEvents = { caroline: false, miracle: false };
+  const chartVisible = { solar: true, grid: true, house: true, caroline: true, miracle: true };
+
+  // Fetch helper
+  async function apiGet(path) {
+    const key = wkey();
+    if (!key) { showAuth(true); return null; }
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch(wurl() + path, {
+        headers: { 'X-Access-Key': key },
+        cache: 'no-store',
+        signal: ctrl.signal
+      });
+      if (res.status === 401) { showAuth(true); return null; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      showAuth(false);
+      return await res.json();
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  function showAuth(missing) {
+    $('authBanner').classList.toggle('show', missing);
+    if (missing) {
+      $('sceneCard').classList.add('dim');
+      $('modeBar').classList.add('dim');
+      $('modeText').textContent = 'Not paired';
+      $('liveStatus').textContent = 'Pair on Dash first';
+      $('liveStatus').className = 'status num st-bad';
+    }
+  }
+
+  // Tooltip helpers
+  const tipEl = $('tooltip');
+  function showTip(x, y, html) {
+    tipEl.innerHTML = html;
+    tipEl.style.display = 'block';
+    const r = tipEl.getBoundingClientRect();
+    const lx = Math.min(window.innerWidth - r.width - 10, Math.max(8, x + 12));
+    const ly = Math.max(8, y - r.height - 10);
+    tipEl.style.left = lx + 'px';
+    tipEl.style.top = ly + 'px';
+  }
+  function hideTip() { tipEl.style.display = 'none'; }
+
+  // Flow animation engine (60fps, gapless loop)
+  const FLOW_SPEC = [
+    { id: 'solar',    pathId: 'fp-solar',    color: '#FFD21F', minW: 20 },
+    { id: 'grid',     pathId: 'fp-grid',     color: '#38BDF8', minW: 20 },
+    { id: 'caroline', pathId: 'fp-caroline', color: '#EF4444', minW: 50 },
+    { id: 'miracle',  pathId: 'fp-miracle',  color: '#F59E0B', minW: 50 },
+    { id: 'ac',       pathId: 'fp-ac',       color: '#14B8A6', minW: 20 }
+  ];
+  const MAX_DOTS = 24;
+  const flows = FLOW_SPEC.map(spec => {
+    const path = $(spec.pathId);
+    const len = path.getTotalLength() || 1;
+    const dots = [];
+    const g = $('flowDots');
+    for (let i = 0; i < MAX_DOTS; i++) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('r', '4.5');
+      c.setAttribute('fill', spec.color);
+      c.setAttribute('filter', 'url(#glowSoft)');
+      c.style.display = 'none';
+      g.appendChild(c);
+      dots.push(c);
+    }
+    return { ...spec, path, len, dots, watts: 0, phase: 0 };
+  });
+
+  let lastFrame = performance.now();
+  function animateFlows(now) {
+    const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    for (const f of flows) {
+      const active = f.watts > f.minW;
+      if (!active) {
+        for (let i = 0; i < MAX_DOTS; i++) {
+          if (f.dots[i].style.display !== 'none') f.dots[i].style.display = 'none';
+        }
+        continue;
+      }
+      const k = Math.min(1, Math.log10(f.watts + 1) / 4.2);
+      const speed = 45 + 105 * k;
+      const spacing = 62 - (62 - 26) * k;
+      const n = Math.min(MAX_DOTS, Math.max(3, Math.round(f.len / spacing)));
+      const gap = f.len / n;
+      f.phase = (f.phase + speed * dt) % gap;
+      for (let i = 0; i < MAX_DOTS; i++) {
+        const c = f.dots[i];
+        if (i >= n) {
+          if (c.style.display !== 'none') c.style.display = 'none';
+          continue;
+        }
+        const dist = (f.phase + i * gap) % f.len;
+        const pt = f.path.getPointAtLength(dist);
+        c.setAttribute('cx', pt.x.toFixed(1));
+        c.setAttribute('cy', pt.y.toFixed(1));
+        if (c.style.display !== '') c.style.display = '';
+      }
+    }
+    requestAnimationFrame(animateFlows);
+  }
+  requestAnimationFrame(animateFlows);
+
+  function setFlow(id, watts) {
+    const f = flows.find(x => x.id === id);
+    if (!f) return;
+    f.watts = num(watts) || 0;
+    const active = f.watts > f.minW;
+    f.path.setAttribute('stroke', active ? f.color : '#1F2937');
+    f.path.setAttribute('stroke-opacity', active ? '0.5' : '1');
+    f.path.setAttribute('stroke-width', active ? '4' : '2');
+  }
+
+  // Update Hero Scene
+  function renderScene(d) {
+    const n = d && d.now ? d.now : null;
+    if (!n) {
+      $('sceneCard').classList.add('dim');
+      return;
+    }
+    $('sceneCard').classList.remove('dim');
+    const solar = num(n.solar_w) || 0;
+    const grid = num(n.grid_w) || 0;
+    const house = num(n.house_w) ?? (solar + grid);
+    const acW = num(n.ac_w);
+    const acAct = (n.ac_action || '').toLowerCase();
+    const acFlowW = (acW !== null && acW > 0) ? acW : ((acAct === 'cooling' || acAct === 'heating') ? 2200 : 0);
+
+    // Sun & Panels
+    const solarActive = solar > 20;
+    $('sunCore').setAttribute('fill', solarActive ? '#FFD21F' : '#4B5563');
+    $('sunCore').setAttribute('filter', solarActive ? 'url(#glowSoft)' : '');
+    $('sunRays').setAttribute('stroke', solarActive ? '#FFD21F' : '#4B5563');
+    for (const r of $('solarPanels').children) {
+      r.setAttribute('fill', solarActive ? '#FFD21F' : '#283244');
+      r.setAttribute('stroke', solarActive ? '#FEF08A' : '#475569');
+    }
+
+    // House
+    $('houseBody').setAttribute('stroke', house > 20 ? '#22C55E' : '#334155');
+    $('houseText').textContent = 'HOME ' + fmtW(n.house_w ?? house);
+    const winLit = house > 150;
+    $('winL').setAttribute('fill', winLit ? '#FBBF24' : '#1E293B');
+    $('winR').setAttribute('fill', winLit ? '#FBBF24' : '#1E293B');
+    $('winL').setAttribute('filter', winLit ? 'url(#glowWin)' : '');
+    $('winR').setAttribute('filter', winLit ? 'url(#glowWin)' : '');
+
+    // Solar & Grid chips
+    $('valSolar').textContent = fmtW(n.solar_w);
+    $('capSolar').textContent = solarActive ? 'producing' : 'idle';
+    $('chipSolar').setAttribute('stroke-opacity', solarActive ? '1' : '.4');
+
+    const gridActive = grid > 20;
+    $('valGrid').textContent = fmtW(n.grid_w);
+    $('capGrid').textContent = gridActive ? 'importing' : 'near zero';
+    $('chipGrid').setAttribute('stroke-opacity', gridActive ? '1' : '.4');
+
+    // Cars
+    const cars = Array.isArray(n.cars) ? n.cars : [];
+    const carMap = {};
+    for (const c of cars) if (c && c.key) carMap[c.key] = c;
+    updateCarNode('Caroline', carMap.caroline);
+    updateCarNode('Miracle', carMap.miracle);
+
+    // A/C
+    const acActive = acFlowW > 20 || acAct === 'cooling' || acAct === 'heating';
+    $('acIconBox').setAttribute('stroke', acActive ? '#14B8A6' : '#334155');
+    $('acFlake').setAttribute('stroke', acActive ? '#14B8A6' : '#64748B');
+    $('chipAc').setAttribute('stroke-opacity', acActive ? '1' : '.4');
+    if (acAct === 'cooling') $('valAc').textContent = acW > 0 ? 'Cooling ' + fmtW(acW) : 'Cooling';
+    else if (acAct === 'heating') $('valAc').textContent = acW > 0 ? 'Heating ' + fmtW(acW) : 'Heating';
+    else if (acAct === 'idle') $('valAc').textContent = acW > 20 ? fmtW(acW) : 'Idle';
+    else if (acAct === 'off') $('valAc').textContent = 'Off';
+    else $('valAc').textContent = acW !== null ? fmtW(acW) : '—';
+
+    // Flows
+    setFlow('solar', solar);
+    setFlow('grid', grid);
+    setFlow('caroline', carMap.caroline ? carMap.caroline.charge_w : 0);
+    setFlow('miracle', carMap.miracle ? carMap.miracle.charge_w : 0);
+    setFlow('ac', acFlowW);
+
+    // Mode bar
+    $('modeBar').classList.remove('dim');
+    if (solar > 20 && grid > 20) $('modeText').textContent = 'Powered by grid + solar';
+    else if (solar > 20 && solar >= house) $('modeText').textContent = 'Solar covering the house';
+    else $('modeText').textContent = 'Powered by grid';
+  }
+
+  function updateCarNode(suffix, car) {
+    const img = $('img' + suffix);
+    const val = $('val' + suffix);
+    const cap = $('cap' + suffix);
+    const chip = $('chip' + suffix);
+    const ring = $('ring' + suffix);
+    const bolt = $('bolt' + suffix);
+    if (!car) {
+      img.setAttribute('opacity', '.3');
+      val.textContent = '—';
+      cap.textContent = 'No data';
+      chip.setAttribute('stroke-opacity', '.4');
+      ring.setAttribute('opacity', '0');
+      bolt.setAttribute('opacity', '0');
+      return;
+    }
+    const cw = num(car.charge_w) || 0;
+    const isHome = car.home === true;
+    const isChg = cw > 50 || (car.charging_state || '').toLowerCase() === 'charging';
+    img.setAttribute('opacity', isHome ? '1' : '.3');
+    chip.setAttribute('stroke-opacity', (isHome || isChg) ? '1' : '.4');
+    ring.setAttribute('opacity', isChg ? '1' : '0');
+    bolt.setAttribute('opacity', isChg ? '1' : '0');
+
+    const socTxt = num(car.soc) !== null ? ' · ' + Math.round(car.soc) + '%' : '';
+    if (!isHome && car.home === false && !isChg) {
+      val.textContent = 'Away';
+      cap.textContent = 'Not at home' + socTxt;
+    } else if (isChg) {
+      val.textContent = fmtW(cw);
+      cap.textContent = 'Charging' + socTxt;
+    } else {
+      val.textContent = isHome ? 'Parked' : '—';
+      cap.textContent = (isHome ? 'Plugged/Parked' : 'Unknown') + socTxt;
+    }
+  }
+
+  // Live freshness ticker
+  setInterval(() => {
+    if (!lastEnergyAt) return;
+    const age = Math.max(0, Math.round((Date.now() - lastEnergyAt) / 1000));
+    const el = $('liveStatus');
+    el.textContent = `Live · updated ${age}s ago`;
+    el.className = 'status num ' + (age < 15 ? 'st-ok' : 'st-warn');
+  }, 1000);
+
+  // Section 2: Daily totals
+  function renderTotals(d) {
+    const t = (d && d.today) || {};
+    const cSub = (todayCarCharge.caroline !== null || todayCarCharge.miracle !== null)
+      ? `Caroline's Whip ${fmtKwh(todayCarCharge.caroline)} kWh · Miracle Whip ${fmtKwh(todayCarCharge.miracle)} kWh`
+      : '';
+    const cards = [
+      { lbl: 'Solar made', val: t.solar_kwh, c: '#FFD21F' },
+      { lbl: 'From grid', val: t.grid_kwh, c: '#38BDF8' },
+      { lbl: 'To grid / exported', val: t.export_kwh, c: '#34D399' },
+      { lbl: 'House used', val: t.house_kwh, c: '#A78BFA' },
+      { lbl: 'Car charging', val: t.cars_kwh, c: '#F59E0B', sub: cSub },
+      { lbl: 'A/C', val: t.ac_kwh, c: '#14B8A6' },
+      { lbl: 'Water heater', val: t.water_heater_kwh, c: '#FB923C' }
+    ];
+    $('totalsGrid').innerHTML = cards.map(x => `
+      <div class="tcard">
+        <div class="bar" style="background:${x.c}"></div>
+        <div class="lbl">${esc(x.lbl)}</div>
+        <div class="val num">${fmtKwh(x.val)}<span class="unit">kWh</span></div>
+        ${x.sub ? `<div class="sub num" title="${esc(x.sub)}">${esc(x.sub)}</div>` : ''}
+      </div>`).join('');
+  }
+
+  // Section 3: Power today chart
+  const SERIES_META = [
+    { key: 'solar',    label: 'Solar',           color: '#FFD21F', fill: 'rgba(255,210,31,.22)', sw: 2 },
+    { key: 'grid',     label: 'Grid import',     color: '#38BDF8', fill: null,                  sw: 2 },
+    { key: 'house',    label: 'House',           color: '#A78BFA', fill: null,                  sw: 2 },
+    { key: 'caroline', label: "Caroline's Whip", color: '#EF4444', fill: 'rgba(239,68,68,.18)',  sw: 1.5 },
+    { key: 'miracle',  label: 'Miracle Whip',    color: '#F59E0B', fill: 'rgba(245,158,11,.18)', sw: 1.5 }
+  ];
+
+  function renderChartLegend() {
+    $('chartLegend').innerHTML = SERIES_META.map(m => `
+      <span class="leg-item ${chartVisible[m.key] ? '' : 'off'}" data-s="${m.key}">
+        <i class="sw" style="background:${m.color}"></i>${esc(m.label)}
+      </span>`).join('');
+    for (const el of $('chartLegend').querySelectorAll('.leg-item')) {
+      el.onclick = () => {
+        const k = el.dataset.s;
+        chartVisible[k] = !chartVisible[k];
+        renderChartLegend();
+        if (energyData) renderChart(energyData.series);
+      };
+    }
+  }
+  renderChartLegend();
+
+  function renderChart(s) {
+    const svg = $('powerChart');
+    const W = 900, H = 260, padL = 48, padR = 16, padT = 14, padB = 28;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    if (!s || !num(s.start) || !num(s.step)) {
+      svg.innerHTML = `<text x="450" y="135" text-anchor="middle" fill="#7f93a8" font-size="14">No power history yet</text>`;
+      return;
+    }
+    const start = s.start, step = s.step, end = start + 86400;
+    let maxW = 2000;
+    for (const m of SERIES_META) {
+      if (!chartVisible[m.key] || !Array.isArray(s[m.key])) continue;
+      for (const v of s[m.key]) if (num(v) !== null && v > maxW) maxW = v;
+    }
+    const maxKw = Math.ceil((maxW / 1000) * 1.12);
+    const yMax = Math.max(2000, maxKw * 1000);
+    const xOf = t => padL + ((t - start) / 86400) * pw;
+    const yOf = w => padT + ph - (Math.max(0, w) / yMax) * ph;
+
+    let out = '';
+    // Y gridlines
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i++) {
+      const wv = (yMax / ticks) * i;
+      const y = yOf(wv);
+      out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#15324a" stroke-dasharray="3,4"/>`;
+      out += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#7f93a8" font-size="11">${(wv / 1000).toFixed(1)}k</text>`;
+    }
+    // X ticks every 3h
+    for (let h = 0; h <= 24; h += 3) {
+      const t = start + h * 3600;
+      const x = xOf(t);
+      const hr = h % 24;
+      const lbl = hr === 0 ? '12a' : (hr < 12 ? hr + 'a' : (hr === 12 ? '12p' : (hr - 12) + 'p'));
+      out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + ph}" stroke="#0f2336"/>`;
+      out += `<text x="${x}" y="${H - 8}" text-anchor="middle" fill="#7f93a8" font-size="11">${lbl}</text>`;
+    }
+
+    // Series paths
+    for (const m of SERIES_META) {
+      if (!chartVisible[m.key]) continue;
+      const arr = s[m.key];
+      if (!Array.isArray(arr) || !arr.length) continue;
+      let seg = '', segPts = [];
+      const flush = () => {
+        if (!segPts.length) return;
+        const dLine = segPts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+        if (m.fill) {
+          const first = segPts[0][0].toFixed(1), last = segPts[segPts.length - 1][0].toFixed(1);
+          const base = (padT + ph).toFixed(1);
+          seg += `<path d="${dLine}L${last},${base}L${first},${base}Z" fill="${m.fill}"/>`;
+        }
+        seg += `<path d="${dLine}" fill="none" stroke="${m.color}" stroke-width="${m.sw}" stroke-linejoin="round"/>`;
+        segPts = [];
+      };
+      for (let i = 0; i < arr.length; i++) {
+        const v = num(arr[i]);
+        const t = start + i * step + step / 2;
+        if (v === null || t > end) { flush(); continue; }
+        segPts.push([xOf(t), yOf(v)]);
+      }
+      flush();
+      out += seg;
+    }
+
+    // Now marker
+    const nowSec = Date.now() / 1000;
+    if (nowSec >= start && nowSec <= end) {
+      const nx = xOf(nowSec);
+      out += `<line x1="${nx}" y1="${padT}" x2="${nx}" y2="${padT + ph}" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+    }
+    out += `<line id="chHair" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="#e8f1fa" stroke-opacity=".5" style="display:none"/>`;
+    svg.innerHTML = out;
+
+    svg.onpointermove = e => {
+      const rect = svg.getBoundingClientRect();
+      const sx = ((e.clientX - rect.left) / rect.width) * W;
+      if (sx < padL || sx > W - padR) { $('chHair').style.display = 'none'; hideTip(); return; }
+      const frac = (sx - padL) / pw;
+      const t = start + frac * 86400;
+      const idx = Math.floor((t - start) / step);
+      $('chHair').setAttribute('x1', sx);
+      $('chHair').setAttribute('x2', sx);
+      $('chHair').style.display = '';
+      let rows = `<div style="font-weight:700;margin-bottom:3px">${fmtClock(t)}</div>`;
+      for (const m of SERIES_META) {
+        if (!chartVisible[m.key] || !Array.isArray(s[m.key])) continue;
+        const v = num(s[m.key][idx]);
+        if (v !== null) rows += `<div><span style="color:${m.color}">●</span> ${esc(m.label)}: <b>${fmtW(v)}</b></div>`;
+      }
+      showTip(e.clientX, e.clientY, rows);
+    };
+    svg.onpointerleave = () => { $('chHair').style.display = 'none'; hideTip(); };
+  }
+
+  // Section 4: Tesla timeline
+  const PLACE_COLOR = { Home: '#14B8A6', Work: '#A78BFA', Gym: '#FB923C', Away: '#64748B' };
+  const carImgOf = key => key === 'caroline' ? 'energy-img/caroline.png' : 'energy-img/miracle.png';
+  const carAccentOf = key => key === 'caroline' ? '#EF4444' : '#F59E0B';
+
+  for (const btn of $('tlTabs').querySelectorAll('button')) {
+    btn.onclick = () => {
+      tlRange = btn.dataset.range;
+      for (const b of $('tlTabs').querySelectorAll('button')) b.classList.toggle('active', b === btn);
+      loadTimeline();
+    };
+  }
+
+  function renderTimeline(data) {
+    const cont = $('tlContainer');
+    if (!data || !Array.isArray(data.cars) || !data.cars.length) {
+      cont.innerHTML = `<div class="card" style="color:var(--mut)">No timeline data available.</div>`;
+      return;
+    }
+    const from = num(data.from) || 0, to = num(data.to) || (from + 86400);
+    const span = Math.max(60, to - from);
+    const W = 900, padL = 8, padR = 8, bw = W - padL - padR;
+    const xOf = t => padL + Math.max(0, Math.min(1, (t - from) / span)) * bw;
+    const wOf = (s, e) => Math.max(2, xOf(e) - xOf(s));
+
+    cont.innerHTML = data.cars.map(car => {
+      const key = car.key || 'car';
+      const acc = carAccentOf(key);
+      const tot = car.totals || {};
+      const dc = num(tot.drive_count) ?? 0;
+      const dm = num(tot.drive_mi) ?? 0;
+      const ck = num(tot.charge_kwh) ?? 0;
+      const am = num(tot.asleep_min) ?? 0;
+
+      // SVG bar
+      let segs = `<defs><pattern id="slp-${key}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#0B1220"/><line x1="0" y1="0" x2="0" y2="6" stroke="#1E293B" stroke-width="2"/></pattern></defs>`;
+      segs += `<rect x="${padL}" y="4" width="${bw}" height="34" rx="7" fill="#1E293B"/>`;
+
+      const addTipRect = (x, y, w, h, rx, fill, tip) =>
+        `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" rx="${rx}" fill="${fill}" data-tip="${esc(tip)}"><title>${esc(tip)}</title></rect>`;
+
+      for (const a of (car.asleep || [])) {
+        segs += addTipRect(xOf(a.s), 4, wOf(a.s, a.e), 34, 3, `url(#slp-${key})`, `Asleep · ${fmtClock(a.s)}–${fmtClock(a.e)}`);
+      }
+      for (const c of (car.charges || [])) {
+        const w = wOf(c.s, c.e), x = xOf(c.s);
+        const kStr = num(c.kwh) !== null ? ` · ${c.kwh.toFixed(1)} kWh` : '';
+        const bStr = (num(c.b0) !== null && num(c.b1) !== null) ? ` · ${c.b0}%→${c.b1}%` : '';
+        segs += addTipRect(x, 4, w, 34, 4, '#34D399', `Charging at ${c.place || 'Away'}${kStr}${bStr} (${fmtClock(c.s)}–${fmtClock(c.e)})`);
+        if (w >= 18) segs += `<text x="${(x + w / 2).toFixed(1)}" y="26" text-anchor="middle" font-size="13" pointer-events="none">⚡</text>`;
+      }
+      for (const d of (car.drives || [])) {
+        const mStr = num(d.mi) !== null ? ` · ${d.mi.toFixed(1)} mi` : '';
+        const bStr = (num(d.b0) !== null && num(d.b1) !== null) ? ` · ${d.b0}%→${d.b1}%` : '';
+        segs += addTipRect(xOf(d.s), 4, wOf(d.s, d.e), 34, 4, '#3EA6FF', `Drive ${d.from || 'Away'} → ${d.to || 'Away'}${mStr}${bStr} (${fmtClock(d.s)}–${fmtClock(d.e)})`);
+      }
+
+      // 6px place strip
+      for (const p of (car.parked || [])) {
+        const pl = p.place || 'Away';
+        segs += addTipRect(xOf(p.s), 41, wOf(p.s, p.e), 6, 2, PLACE_COLOR[pl] || PLACE_COLOR.Away, `Parked at ${pl} (${fmtClock(p.s)}–${fmtClock(p.e)})`);
+      }
+
+      // Hour ticks
+      const firstHr = Math.ceil(from / 3600) * 3600;
+      for (let t = firstHr; t <= to; t += 3600 * 3) {
+        const x = xOf(t);
+        const hr = new Date(t * 1000).getHours();
+        const lbl = hr === 0 ? '12a' : (hr < 12 ? hr + 'a' : (hr === 12 ? '12p' : (hr - 12) + 'p'));
+        segs += `<line x1="${x.toFixed(1)}" y1="49" x2="${x.toFixed(1)}" y2="54" stroke="#334155"/>`;
+        segs += `<text x="${x.toFixed(1)}" y="66" text-anchor="middle" fill="#7f93a8" font-size="11">${lbl}</text>`;
+      }
+      const nowSec = Date.now() / 1000;
+      if (tlRange !== 'yesterday' && nowSec >= from && nowSec <= to) {
+        const nx = xOf(nowSec).toFixed(1);
+        segs += `<line x1="${nx}" y1="2" x2="${nx}" y2="49" stroke="#22d3ee" stroke-width="2"/>`;
+      }
+
+      // Events list (drives + charges, newest first)
+      const evs = [];
+      for (const d of (car.drives || [])) {
+        evs.push({
+          s: d.s, e: d.e, type: 'Drive', col: '#3EA6FF',
+          place: `${d.from || 'Away'} → ${d.to || 'Away'}`,
+          val: num(d.mi) !== null ? `${d.mi.toFixed(1)} mi` : ''
+        });
+      }
+      for (const c of (car.charges || [])) {
+        evs.push({
+          s: c.s, e: c.e, type: 'Charge', col: '#34D399',
+          place: c.place || 'Away',
+          val: num(c.kwh) !== null ? `+${c.kwh.toFixed(1)} kWh` : ''
+        });
+      }
+      evs.sort((a, b) => b.s - a.s);
+      const showAll = !!showAllEvents[key];
+      const shown = showAll ? evs : evs.slice(0, 8);
+      const evHtml = evs.length
+        ? `<div class="ev-list">${shown.map(ev => `
+            <div class="ev-row">
+              <div class="ev-l">
+                <span class="ev-t num">${fmtClock(ev.s)}–${fmtClock(ev.e)}</span>
+                <span class="ev-k" style="color:${ev.col}">${esc(ev.type)}</span>
+                <span>${esc(ev.place)}</span>
+              </div>
+              <span class="ev-r num">${esc(ev.val)}</span>
+            </div>`).join('')}
+            ${evs.length > 8 ? `<button class="show-more" data-car="${esc(key)}" type="button">${showAll ? 'Show less' : `Show all (${evs.length})`}</button>` : ''}
+          </div>`
+        : `<div class="ev-list" style="color:var(--mut);font-size:12px">No drives or charges in this range.</div>`;
+
+      return `
+        <div class="car-tl">
+          <div class="car-hd">
+            <div class="car-id">
+              <img src="${carImgOf(key)}" alt="${esc(car.name)}">
+              <span class="car-name" style="color:${acc}">${esc(car.name)}</span>
+            </div>
+            <div class="chips num">
+              <span class="chip">${dc} drive${dc === 1 ? '' : 's'} · ${dm.toFixed(1)} mi</span>
+              <span class="chip">Charged ${ck.toFixed(1)} kWh</span>
+              <span class="chip">Asleep ${fmtHm(am)}</span>
+            </div>
+          </div>
+          <svg class="tl-svg" viewBox="0 0 ${W} 72" preserveAspectRatio="none">${segs}</svg>
+          ${evHtml}
+        </div>`;
+    }).join('');
+
+    for (const r of cont.querySelectorAll('rect[data-tip]')) {
+      r.addEventListener('pointerenter', e => showTip(e.clientX, e.clientY, esc(r.dataset.tip)));
+      r.addEventListener('pointermove', e => showTip(e.clientX, e.clientY, esc(r.dataset.tip)));
+      r.addEventListener('pointerleave', hideTip);
+    }
+    for (const b of cont.querySelectorAll('.show-more')) {
+      b.onclick = () => {
+        showAllEvents[b.dataset.car] = !showAllEvents[b.dataset.car];
+        renderTimeline(tlData);
+      };
+    }
+  }
+
+  // Polling
+  async function loadEnergy() {
+    const d = await apiGet('/energy');
+    if (!d) return;
+    energyData = d;
+    lastEnergyAt = Date.now();
+    renderScene(d);
+    renderTotals(d);
+    renderChart(d.series);
+  }
+
+  async function loadTimeline() {
+    const d = await apiGet('/tesla-timeline?range=' + encodeURIComponent(tlRange));
+    if (!d) return;
+    tlData = d;
+    if (tlRange === 'today' && Array.isArray(d.cars)) {
+      for (const c of d.cars) {
+        if (c && c.key && c.totals) todayCarCharge[c.key] = num(c.totals.charge_kwh);
+      }
+      if (energyData) renderTotals(energyData);
+    }
+    renderTimeline(d);
+  }
+
+  $('btnRefresh').onclick = () => { loadEnergy(); loadTimeline(); };
+
+  loadEnergy();
+  loadTimeline();
+
+  setInterval(() => { if (!document.hidden) loadEnergy(); }, 4000);
+  setInterval(() => { if (!document.hidden) loadTimeline(); }, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { loadEnergy(); }
+  });
+})();
+</script>
+</body>
+</html>
