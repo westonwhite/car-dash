@@ -1,5 +1,36 @@
 [
   {
+    "date_found": "2026-12-05T07:20:00-05:00",
+    "item": "Costa Del Mar King Tide 6 Sunglasses, Matte Black / Rose 580G glass, 58mm",
+    "store": "Amazon",
+    "price": 179.5,
+    "usual_price": 359,
+    "usual_source": "Keepa (sold at $359 most of last 3 months; 90-day avg $313)",
+    "pct_off": 50,
+    "seller": "ECAMZ SALES (3rd-party, ships itself)",
+    "shipping": "free shipping",
+    "keepa_url": "https://keepa.com/#!product/1-B0DWT5RJLP",
+    "product_url": "https://www.amazon.com/dp/B0DWT5RJLP",
+    "comparables": [
+      {
+        "name": "Costa King Tide 6 580G (GovShades)",
+        "price": 225.38,
+        "url": "https://govshades.com/products/king-tide-6?variant=46162419581174"
+      },
+      {
+        "name": "Costa King Tide 6 580G (Designer Frames Outlet)",
+        "price": 242,
+        "url": "https://designerframesoutlet.com/costa-del-mar-sunglasses-6s9112"
+      },
+      {
+        "name": "Costa King Tide 6 Green Mirror 580G (CrossWaterCreek)",
+        "price": 267.4,
+        "url": "https://crosswatercreek.com/products/costa-del-mar-king-tide-6?variant=42393123160145"
+      }
+    ],
+    "image_url": "https://m.media-amazon.com/images/I/51tS20aNABL.jpg"
+  },
+  {
     "date_found": "2026-12-03T07:05:00-05:00",
     "item": "WENZEFZZB 4-season inflatable glamping cabin tent with stove jack, 9.8x6.9 ft (Used - Very Good)",
     "store": "Amazon",
