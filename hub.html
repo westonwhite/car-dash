@@ -448,6 +448,235 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
 </section>
 </div>
 
+<!-- Klystron 9 radar: Bay News 9 Baron widget, lazy-loaded when scrolled near -->
+<style>
+/* Klystron 9 radar row (Weston 2026-12-14): sits below the grid; clears the corner live TV tile */
+#k9radar.p-radar{margin:0}
+body:has(#liveTvTile:not([hidden])) #k9radar.p-radar{margin-bottom:320px}
+@media (max-width:1299px){body:has(#liveTvTile:not([hidden])) #k9radar.p-radar{margin-bottom:250px}}
+@media (max-width:1200px){body:has(#liveTvTile:not([hidden])) #k9radar.p-radar{margin-bottom:200px}}
+@media (max-width:820px){body:has(#liveTvTile:not([hidden])) #k9radar.p-radar{margin-bottom:160px}}
+</style>
+<style>
+#k9radar {
+  background: var(--p, #0c1622);
+  border: 1px solid var(--line, #15324a);
+  border-radius: 10px;
+  color: var(--fg, #e6eef7);
+  overflow: hidden;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+#k9radar * {
+  box-sizing: border-box;
+}
+#k9radar .k9ph {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line, #15324a);
+  background: var(--p, #0c1622);
+}
+#k9radar .k9-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+#k9radar .k9-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--fg, #e6eef7);
+}
+#k9radar .k9-src {
+  font-size: 0.8rem;
+  color: var(--fg, #e6eef7);
+  opacity: 0.72;
+}
+#k9radar .k9-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line, #15324a);
+  border-radius: 8px;
+  color: var(--acc, #22d3ee);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#k9radar .k9-link:hover,
+#k9radar .k9-link:focus-visible {
+  border-color: var(--acc, #22d3ee);
+  outline: none;
+}
+#k9radar .k9wrap {
+  position: relative;
+  height: clamp(380px, 62vh, 640px);
+  background: #071018;
+}
+#k9radar .k9fail {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 16, 24, 0.94);
+  color: var(--fg, #e6eef7);
+  padding: 20px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  z-index: 2;
+}
+#k9radar .k9fail-msg {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--fg, #e6eef7);
+}
+#k9radar .k9fail-actions {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 340px;
+  gap: 10px;
+}
+#k9radar .k9fail-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--acc, #22d3ee);
+  background: var(--p, #0c1622);
+  color: var(--acc, #22d3ee);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+#k9radar .k9fail-btn:hover,
+#k9radar .k9fail-btn:focus-visible {
+  background: var(--line, #15324a);
+  outline: none;
+}
+#k9radar .k9reload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 88px;
+  padding: 8px 16px;
+  margin-top: 4px;
+  border: 1px solid var(--line, #15324a);
+  border-radius: 8px;
+  background: var(--p, #0c1622);
+  color: var(--fg, #e6eef7);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+#k9radar .k9reload:hover,
+#k9radar .k9reload:focus-visible {
+  border-color: var(--acc, #22d3ee);
+  outline: none;
+}
+</style>
+<section class="panel p-radar" id="k9radar">
+  <div class="k9ph">
+    <div class="k9-main">
+      <h2 class="k9-title">Klystron 9 Radar</h2>
+      <span class="k9-src">Spectrum Bay News 9 · Tampa Bay</span>
+    </div>
+    <a class="k9-link" href="https://baynews9.com/fl/tampa/weather/radar" target="_blank" rel="noopener">Open full ↗</a>
+  </div>
+  <div class="k9wrap">
+    <iframe id="k9frame" title="Klystron 9 radar" data-src="https://staticbaronwebapps.velocityweather.com/digitial_wx/widgets/mapv2/index.html?initjson=/digitial_wx/widgets/dcms/83e06c2b-492e-444d-a02a-4783b29e4cc2/live/init.json" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0"></iframe>
+    <div class="k9fail" id="k9fail">
+      <p class="k9fail-msg">Klystron 9 didn't load here.</p>
+      <div class="k9fail-actions">
+        <a class="k9fail-btn" href="https://baynews9.com/fl/tampa/weather/radar" target="_blank" rel="noopener">Open Klystron 9 on Bay News 9</a>
+        <a class="k9fail-btn" href="https://radar.weather.gov/station/KTBW/standard" target="_blank" rel="noopener">NWS Tampa Bay radar (KTBW)</a>
+      </div>
+      <button class="k9reload" id="k9reload" type="button">Reload</button>
+    </div>
+  </div>
+</section>
+<script>
+(function () {
+  var panel = document.getElementById('k9radar');
+  var frame = document.getElementById('k9frame');
+  var fail = document.getElementById('k9fail');
+  var reloadBtn = document.getElementById('k9reload');
+  var timer = null;
+  var started = false;
+
+  if (!panel || !frame || !fail || !reloadBtn) {
+    return;
+  }
+
+  function clearTimer() {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  }
+
+  function showFail() {
+    timer = null;
+    fail.style.display = 'flex';
+  }
+
+  function loadRadar() {
+    var src = frame.getAttribute('data-src');
+    if (!src) {
+      return;
+    }
+    started = true;
+    clearTimer();
+    fail.style.display = 'none';
+    timer = setTimeout(showFail, 20000);
+    frame.src = src;
+  }
+
+  frame.addEventListener('load', function () {
+    if (!frame.getAttribute('src')) {
+      return;
+    }
+    clearTimer();
+    fail.style.display = 'none';
+  }, false);
+
+  reloadBtn.addEventListener('click', function () {
+    loadRadar();
+  }, false);
+
+  if (typeof window.IntersectionObserver === 'function') {
+    var observer = new IntersectionObserver(function (entries) {
+      var i;
+      for (i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting || entries[i].intersectionRatio > 0) {
+          observer.disconnect();
+          if (!started) {
+            loadRadar();
+          }
+          break;
+        }
+      }
+    }, { rootMargin: '300px' });
+    observer.observe(panel);
+  } else {
+    loadRadar();
+  }
+})();
+</script>
+
 <div id="mcpanel" hidden>
   <div class="mcbox" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
     <div class="mctop">
