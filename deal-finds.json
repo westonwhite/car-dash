@@ -1,5 +1,36 @@
 [
   {
+    "date_found": "2026-12-15T07:10:00-05:00",
+    "item": "Chicago Pneumatic CP9888 air rivet nut tool, M3–M12 (Used – Like New, Amazon Resale)",
+    "store": "Amazon",
+    "price": 308.64,
+    "usual_price": 1299,
+    "usual_source": "Keepa / camel: new $1,299 now, Amazon avg $1,451",
+    "pct_off": 76,
+    "seller": "Amazon Resale (ships from Amazon)",
+    "shipping": "free shipping (Prime), delivers Dec 22",
+    "keepa_url": "https://keepa.com/#!product/1-B0CDMQXYF1",
+    "product_url": "https://www.amazon.com/dp/B0CDMQXYF1",
+    "comparables": [
+      {
+        "name": "Same CP9888, new at Zoro",
+        "price": 1481.99,
+        "url": "https://www.zoro.com/chicago-pneumatic-air-nut-riveter-14-in-npt-aluminum-cp9888/i/G810607496/"
+      },
+      {
+        "name": "Same CP9888, new at Grainger",
+        "price": 1988.52,
+        "url": "https://www.grainger.com/product/814KJ7"
+      },
+      {
+        "name": "Same CP9888, new on Amazon (Amazon.com / JJS)",
+        "price": 1299,
+        "url": "https://www.amazon.com/dp/B0CDMQXYF1"
+      }
+    ],
+    "image_url": "https://m.media-amazon.com/images/I/51bGm6stbnL._AC_SL1500_.jpg"
+  },
+  {
     "date_found": "2026-12-05T07:20:00-05:00",
     "item": "Costa Del Mar King Tide 6 Sunglasses, Matte Black / Rose 580G glass, 58mm",
     "store": "Amazon",
