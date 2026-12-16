@@ -351,15 +351,27 @@ iframe{width:100%;height:100%;border:0;display:block;background:#071018}
   .brand b{font-size:18px}#clock{font-size:34px}#wx .t{font-size:26px}.hbtn{height:42px}.go{height:48px}
   button.hbtn.todo{padding:0 10px}
 }
-/* Corner live TV mini player (Muse v2 /embed). Fixed bottom-right, first screen, auto-starts. Added 2026-12-14. */
-#liveTvTile{position:fixed;right:10px;bottom:58px;z-index:6900;width:440px;height:248px;background:#05070a;border:1px solid var(--acc,#22d3ee);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+/* Floating live TV mini player v2 (2026-12-16): hide to a pill, drag to any corner, mute/unmute. */
+#liveTvTile{position:fixed;right:10px;bottom:10px;z-index:6900;width:440px;height:248px;background:#05070a;border:1px solid var(--acc,#22d3ee);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.55);transition:box-shadow .15s}
+#liveTvTile.lt-drag{box-shadow:0 14px 36px rgba(0,0,0,.7);transition:none;cursor:grabbing}
+#liveTvTile.lt-snap{transition:left .18s ease,top .18s ease,box-shadow .15s}
 #liveTvTile[hidden]{display:none!important}
 #liveTvTile iframe{display:block;width:100%;height:100%;border:0;background:#05070a;pointer-events:none}
-#liveTvTile .live-tv-link{position:absolute;inset:0;z-index:1;display:block;background:transparent;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#liveTvTile .live-tv-close{position:absolute;top:6px;right:6px;z-index:2;width:30px;height:30px;padding:0;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(5,7,10,.78);color:#e2e8f0;font-size:18px;line-height:28px;text-align:center;cursor:pointer;touch-action:manipulation}
+#liveTvTile .live-tv-link{position:absolute;inset:0;z-index:1;display:block;background:transparent;-webkit-tap-highlight-color:transparent;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#liveTvTile .live-tv-btn{position:absolute;top:6px;z-index:2;width:30px;height:30px;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(5,7,10,.78);color:#e2e8f0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)}
+#liveTvTile .live-tv-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#liveTvTile .live-tv-hide{right:6px}
+#liveTvTile .live-tv-mute{right:42px}
+#liveTvTile .live-tv-mute[aria-pressed="true"]{background:rgba(34,211,238,.85);border-color:#22d3ee;color:#04121a}
+#liveTvTile .live-tv-grip{position:absolute;left:6px;top:6px;z-index:2;width:30px;height:30px;border-radius:999px;background:rgba(5,7,10,.55);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.8}
+#liveTvTile .live-tv-grip svg{width:16px;height:16px;fill:rgba(255,255,255,.85)}
+#liveTvSound{position:fixed;left:-9999px;top:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none}
+#liveTvPill{position:fixed;right:10px;bottom:10px;z-index:6900;height:38px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--acc,#22d3ee);background:rgba(5,7,10,.9);color:#e2e8f0;font:600 13px/1 -apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;gap:7px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);touch-action:manipulation}
+#liveTvPill[hidden]{display:none!important}
+#liveTvPill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#liveTvPill i{width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444}
 @media (max-width:1299px){#liveTvTile{width:320px;height:180px}}
-@media (max-width:1200px){#liveTvTile{bottom:10px}}
-@media (max-width:820px){#liveTvTile{width:240px;height:135px}}
+@media (max-width:820px){#liveTvTile{width:240px;height:135px}#liveTvTile .live-tv-btn,#liveTvTile .live-tv-grip{width:28px;height:28px}#liveTvTile .live-tv-mute{right:38px}}
 </style>
 </head>
 <body>
@@ -1461,11 +1473,113 @@ backBtn.disabled=true;
 <script src="ideas-ui.js"></script>
 <script src="ask-config.js"></script>
 <script src="suggest.js" data-requester="weston" data-page="Miracle Whip · Mission Control" data-car="the miracle whip"></script>
-<!-- Corner live TV mini player: Muse v2 embed, tap opens the full :10000 player -->
-<div id="liveTvTile">
+<!-- Floating live TV mini player v2: Muse v2 /embed, tap opens the full :10000 player -->
+<div id="liveTvTile" data-corner="br">
   <iframe src="https://desktop-582vb5k.tail31daf7.ts.net:10000/embed" allow="autoplay" title="Live TV mini player"></iframe>
-  <a class="live-tv-link" href="https://desktop-582vb5k.tail31daf7.ts.net:10000/" aria-label="Open the full Live TV player"></a>
-  <button type="button" class="live-tv-close" aria-label="Hide Live TV mini player" onclick="this.parentElement.hidden=true">&times;</button>
+  <a class="live-tv-link" href="https://desktop-582vb5k.tail31daf7.ts.net:10000/" aria-label="Open the full Live TV player. Drag to move the mini player." draggable="false"></a>
+  <span class="live-tv-grip" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+  <button type="button" class="live-tv-btn live-tv-mute" aria-label="Unmute Live TV" aria-pressed="false" title="Sound on/off"><svg class="ic-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg><svg class="ic-on" viewBox="0 0 24 24" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  <button type="button" class="live-tv-btn live-tv-hide" aria-label="Hide Live TV mini player" title="Hide"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
 </div>
+<button type="button" id="liveTvPill" hidden aria-label="Show Live TV mini player"><i></i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 10l4 2-4 2z"/></svg>Live TV</button>
+<script>
+(function(){
+  var PLAYER='https://desktop-582vb5k.tail31daf7.ts.net:10000/';
+  var tile=document.getElementById('liveTvTile'), pill=document.getElementById('liveTvPill');
+  if(!tile||!pill) return;
+  var link=tile.querySelector('.live-tv-link'), hideBtn=tile.querySelector('.live-tv-hide'), muteBtn=tile.querySelector('.live-tv-mute');
+  var KEY='liveTvCorner', HKEY='liveTvHidden', M=10, corner='br', sound=null, soundOn=false;
+  try{ var c=localStorage.getItem(KEY); if(/^(tl|tr|bl|br)$/.test(c||'')) corner=c; }catch(e){}
+  function save(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function vw(){ return document.documentElement.clientWidth||innerWidth; }
+  function vh(){ return document.documentElement.clientHeight||innerHeight; }
+  function place(el,cn){
+    var w=el.offsetWidth, h=el.offsetHeight;
+    el.style.left=(cn.charAt(1)==='l'?M:Math.max(M,vw()-w-M))+'px';
+    el.style.top=(cn.charAt(0)==='t'?M:Math.max(M,vh()-h-M))+'px';
+    el.style.right='auto'; el.style.bottom='auto';
+    el.dataset.corner=cn;
+  }
+  function layout(){ place(tile,corner); place(pill,corner); }
+  layout();
+  addEventListener('resize',layout); addEventListener('orientationchange',function(){setTimeout(layout,150);});
+
+  /* Hide -> small pill; pill tap brings it back. */
+  function setHidden(h){
+    tile.hidden=h; pill.hidden=!h;
+    if(h){ stopSound(); }
+    place(pill,corner);
+    save(HKEY,h?'1':'0');
+  }
+  hideBtn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); setHidden(true); });
+  pill.addEventListener('click',function(){ setHidden(false); layout(); });
+  try{ if(localStorage.getItem(HKEY)==='1') setHidden(true); }catch(e){}
+
+  /* Sound: /embed is picture-only (JPEG frames, no audio track), and the player API
+     sends no CORS headers, so the parent page cannot read a session id to play
+     /api/sessions/<id>/audio. Instead, on the unmute tap (a user gesture) load the
+     full player in a hidden same-size-less iframe; it starts its own session and
+     plays sound. Muting unloads it. */
+  function startSound(){
+    if(sound) return;
+    sound=document.createElement('iframe');
+    sound.id='liveTvSound'; sound.setAttribute('allow','autoplay'); sound.setAttribute('aria-hidden','true'); sound.tabIndex=-1; sound.title='Live TV sound';
+    sound.src=PLAYER;
+    document.body.appendChild(sound);
+  }
+  function stopSound(){
+    if(sound){ try{ sound.src='about:blank'; }catch(e){} sound.remove(); sound=null; }
+  }
+  function paintMute(){
+    muteBtn.setAttribute('aria-pressed',soundOn?'true':'false');
+    muteBtn.setAttribute('aria-label',soundOn?'Mute Live TV':'Unmute Live TV');
+    muteBtn.querySelector('.ic-on').style.display=soundOn?'':'none';
+    muteBtn.querySelector('.ic-off').style.display=soundOn?'none':'';
+  }
+  muteBtn.addEventListener('click',function(e){
+    e.preventDefault(); e.stopPropagation();
+    soundOn=!soundOn;
+    if(soundOn) startSound(); else stopSound();
+    paintMute();
+  });
+  addEventListener('pagehide',stopSound);
+  document.addEventListener('visibilitychange',function(){ if(document.hidden&&soundOn){ stopSound(); soundOn=false; paintMute(); } });
+
+  /* Drag (mouse + touch via pointer events); tap opens the full player. */
+  var drag=null, suppressClick=false;
+  link.addEventListener('pointerdown',function(e){
+    if(e.button!=null&&e.button>0) return;
+    var r=tile.getBoundingClientRect();
+    drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,l:r.left,t:r.top,moved:false};
+    try{ link.setPointerCapture(e.pointerId); }catch(x){}
+  });
+  link.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id) return;
+    var dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+    if(!drag.moved&&Math.hypot(dx,dy)<7) return;
+    if(!drag.moved){ drag.moved=true; tile.classList.add('lt-drag'); tile.classList.remove('lt-snap'); }
+    var w=tile.offsetWidth, h=tile.offsetHeight;
+    tile.style.left=Math.min(Math.max(0,drag.l+dx),Math.max(0,vw()-w))+'px';
+    tile.style.top=Math.min(Math.max(0,drag.t+dy),Math.max(0,vh()-h))+'px';
+    e.preventDefault();
+  });
+  function endDrag(e){
+    if(!drag||(e.pointerId!=null&&e.pointerId!==drag.id)) return;
+    var moved=drag.moved; drag=null;
+    if(!moved) return;
+    suppressClick=true; setTimeout(function(){ suppressClick=false; },400);
+    var r=tile.getBoundingClientRect();
+    corner=(r.top+r.height/2<vh()/2?'t':'b')+(r.left+r.width/2<vw()/2?'l':'r');
+    save(KEY,corner);
+    tile.classList.remove('lt-drag'); tile.classList.add('lt-snap');
+    layout();
+    setTimeout(function(){ tile.classList.remove('lt-snap'); },250);
+  }
+  link.addEventListener('pointerup',endDrag);
+  link.addEventListener('pointercancel',endDrag);
+  link.addEventListener('click',function(e){ if(suppressClick){ e.preventDefault(); e.stopPropagation(); } });
+  link.addEventListener('dragstart',function(e){ e.preventDefault(); });
+})();
+</script>
 </body>
 </html>
