@@ -1,7 +1,7 @@
 [
   {
     "date_found": "2026-12-15T07:10:00-05:00",
-    "item": "Chicago Pneumatic CP9888 air rivet nut tool, M3–M12 (Used – Like New, Amazon Resale)",
+    "item": "Chicago Pneumatic CP9888 air rivet nut tool, M3\u2013M12 (Used \u2013 Like New, Amazon Resale)",
     "store": "Amazon",
     "price": 308.64,
     "usual_price": 1299,
@@ -177,5 +177,36 @@
     "product_url": "https://www.amazon.com/dp/B01C04F0EO",
     "comparables": [],
     "image_url": "https://m.media-amazon.com/images/I/71rWv36Ku8L._AC_SL1500_.jpg"
+  },
+  {
+    "date_found": "2026-12-20T07:05:00-05:00",
+    "item": "GarveeLife 2-4 Person Inflatable Camping Tent with Air Pump (Khaki, 118x83x79 in)",
+    "store": "Amazon",
+    "price": 120.73,
+    "usual_price": 301.84,
+    "usual_source": "camelcamelcamel Amazon avg (Keepa 1-mo avg $331.13)",
+    "pct_off": 60,
+    "seller": "",
+    "shipping": "free shipping (Prime Dec 22 / standard Dec 26 to 34689)",
+    "keepa_url": "https://keepa.com/#!product/1-B0DK3D3YQZ",
+    "product_url": "https://www.amazon.com/dp/B0DK3D3YQZ",
+    "comparables": [
+      {
+        "name": "Waldmate 3-4 Person Inflatable Camping Tent (Walmart)",
+        "price": 219.99,
+        "url": "https://www.walmart.com/ip/16610957487"
+      },
+      {
+        "name": "Everfire 4-6 Person Inflatable Tent with Skylight (Amazon)",
+        "price": 279.99,
+        "url": "https://www.amazon.com/dp/B0GXV2LVS1"
+      },
+      {
+        "name": "NOBOLEA 4-6 Person Inflatable Tent with Pump (Walmart)",
+        "price": 314.12,
+        "url": "https://www.walmart.com/ip/20012301513"
+      }
+    ],
+    "image_url": "https://m.media-amazon.com/images/I/41FeNCD0KtL.jpg"
   }
 ]
